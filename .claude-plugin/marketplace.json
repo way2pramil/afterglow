@@ -1,0 +1,14 @@
+{
+  "name": "afterglow",
+  "description": "Afterglow, a design skill for pages and app screens people remember.",
+  "owner": { "name": "way2pramil" },
+  "plugins": [
+    {
+      "name": "afterglow",
+      "description": "Designs, builds and audits landing pages and app screens that people remember after they close the tab.",
+      "version": "1.0.0",
+      "source": "./",
+      "author": { "name": "way2pramil" }
+    }
+  ]
+}

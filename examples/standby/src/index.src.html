@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Standby, lighting cues for The Winter’s Tale</title>
+<meta name="description" content="Plan a show’s lighting by dragging the light across the stage. Each look is kept as a cue, with its fade.">
+<meta name="theme-color" content="#151012">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23F1EBE6'/%3E%3Cpath d='M9 5h6l4 14H5z' fill='%23151012'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+:root {
+  color-scheme: dark;
+  --ground: #151012; --menu: #2a2125; --well: #0a0708; --inkc: 241 235 230; --ink: rgb(var(--inkc)); --quiet: rgb(var(--inkc) / .7); --hair: rgb(var(--inkc) / .09); --hover-bg: rgb(var(--inkc) / .06); --on-bg: rgb(var(--inkc) / .12);
+  --tape: #F1EBE6; --live: #BFE6A2; --fault: #FF9A80;
+  --hover: cubic-bezier(.25, .46, .45, .94); --arrive: cubic-bezier(.16, 1, .3, 1); --travel: cubic-bezier(.32, .72, 0, 1);
+  --spring: linear(0, .09, .264, .441, .593, .712, .8, .863, .908, .938, .959, .973, .982, .989, .993, .995, 1);
+  --lively: linear(0, .085, .269, .473, .658, .803, .907, .974, 1.012, 1.029, 1.033, 1.03, 1.024, 1.017, 1.011, 1.006, 1);
+  /* four sizes, each a clear step up, in rem so that they follow the reader's own text size */
+  --t0: .75rem; --t1: .875rem; --t2: 1.125rem; --t3: 1.875rem;
+  --r1: 6px; --r2: 10px; --r3: 14px;
+  --lit: inset 0 1px 0 rgb(255 255 255 / .1);
+  --inset: inset 0 1px 2px rgb(0 0 0 / .5), inset 0 0 0 1px rgb(var(--inkc) / .07);
+  --float: inset 0 1px 0 rgb(255 255 255 / .1), 0 0 0 1px rgb(0 0 0 / .5), 0 3px 3px -1.5px rgb(0 0 0 / .4), 0 12px 12px -6px rgb(0 0 0 / .4), 0 24px 24px -12px rgb(0 0 0 / .45);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--ground); }
+body { color: var(--ink); font: 400 var(--t1)/1.43 Archivo, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+  display: grid; height: 100dvh; grid-template: 3.25rem minmax(0, 1fr) auto 5rem / 18rem minmax(0, 1fr) 19rem; grid-template-areas: "bar bar bar" "list stage look" "list fade look" "go fade look"; }
+button, input { font: inherit; color: inherit; letter-spacing: inherit; font-variant-numeric: inherit; }
+button { border: 0; padding: 0; background: none; cursor: pointer; -webkit-user-select: none; user-select: none; }
+button, input, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button[aria-disabled=true] { cursor: default; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--r1); }
+::selection { background: var(--tape); color: var(--ground); }
+h1, h2, h3 { font-size: inherit; font-weight: 600; }
+ul { list-style: none; padding: 0; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
+.quiet { color: var(--quiet); }
+
+/* One kind of press on this screen: it shrinks. Soft, flat controls */
+.b { display: inline-flex; align-items: center; justify-content: center; min-height: 2rem; padding: 0 12px; border-radius: var(--r1); font-weight: 500; white-space: nowrap; transition: scale .3s var(--lively), background-color .12s var(--hover); }
+.b:active:not([aria-disabled=true]) { scale: .97; background: var(--on-bg); transition-duration: .06s; }
+.b[aria-disabled=true] { color: rgb(var(--inkc) / .42); }
+.line { box-shadow: inset 0 0 0 1px rgb(var(--inkc) / .16); }
+@media (hover: hover) and (pointer: fine) { .b:not([aria-disabled=true]):hover { background: var(--hover-bg); } }
+
+/* ------- Bar ------- */
+.bar { grid-area: bar; display: flex; align-items: center; gap: 4px; padding: 0 12px 0 16px; }
+.mark { width: 22px; height: 22px; margin-right: 6px; }
+.bar h1 { min-width: 0; } .bar h1 .b { max-width: 100%; padding: 0 10px; font-weight: 600; } .bar h1 span { overflow: hidden; text-overflow: ellipsis; }
+.chev { flex: none; width: 9px; height: 9px; margin-left: 9px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .7; transition: rotate .33s var(--spring); } [aria-expanded=true] > .chev { rotate: 180deg; }
+.saved { display: flex; align-items: center; gap: 5px; margin: 0 8px 0 auto; color: var(--quiet); white-space: nowrap; } .saved.bad { color: var(--fault); } .saved.bad .tick { display: none; }
+/* one tick for everything that is done: it draws itself, and undraws when it stops being true */
+.tick { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--live); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .tick path { stroke-dasharray: 1.1; stroke-dashoffset: 1.1; transition: stroke-dashoffset .2s var(--arrive); } .ok > .tick path, .tick.ok path { stroke-dashoffset: 0; }
+@keyframes draw { from { stroke-dashoffset: 1.1; } }
+.ic { flex: none; width: 32px; padding: 0; } .ic svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ------- Cues ------- */
+.list { grid-area: list; display: flex; flex-direction: column; min-height: 0; padding: 0 8px; }
+.cap { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 0 4px 8px; }
+#cues { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgb(var(--inkc) / .2) transparent; margin: 0 -8px; padding: 2px 8px 10px; }
+#cues li[data-id] { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.cue { position: relative; display: grid; grid-template-columns: 1.875rem minmax(0, 1fr) auto; align-items: center; gap: 0 10px; min-height: 2.25rem; padding: 4px 8px; border-radius: var(--r1); text-align: left; transition: scale .3s var(--lively), background-color .12s var(--hover); }
+.cue b { font-weight: 500; text-align: right; color: var(--quiet); } .cue span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.3; } .cue i { font-style: normal; color: var(--quiet); font-size: var(--t0); transition: opacity .12s var(--hover); }
+.cue:active { scale: .985; transition-duration: .06s; }
+.cue[aria-current=true] { background: var(--on-bg); } .cue[aria-current=true] b { color: var(--ink); } .cue[aria-current=true] span { font-weight: 600; }
+.more { position: absolute; right: 2px; top: 2px; width: 32px; opacity: 0; transition: scale .3s var(--lively), opacity .12s var(--hover), background-color .12s var(--hover); } .more svg { fill: currentColor; stroke: none; transition: rotate .33s var(--spring); } .more[aria-expanded=true] svg { rotate: 90deg; }
+li:has([aria-current=true]) .more, .more:focus-visible, .more[aria-expanded=true] { opacity: 1; } li:has([aria-current=true]) .cue i, li:has(.more:focus-visible) .cue i { opacity: 0; }
+@media (hover: hover) and (pointer: fine) { .cue:not([aria-current=true]):hover, li:hover .cue:not([aria-current=true]) { background: var(--hover-bg); } li:hover .more { opacity: 1; } li:hover .cue i { opacity: 0; } }
+/* glow tape: where the show is now, and how far the fade has got */
+#cues #now { display: block; position: absolute; left: 0; top: 2px; width: 3px; height: 2.25rem; padding: 8px 0; transform: translateY(calc(var(--y, 0) * 1px)); transition: transform .33s var(--spring); pointer-events: none; } #now::before { content: ""; display: block; height: 100%; border-radius: 0 2px 2px 0; background: var(--live); transform: scaleY(var(--p, 1)); transform-origin: 50% 0; }
+.did .cue b { opacity: 0; } #cues .did > .tick { position: absolute; left: 22px; top: 10px; } #cues .did > .tick path { stroke-dashoffset: 0; animation: draw .2s var(--arrive) backwards; }
+#cues .rn { position: absolute; z-index: 1; left: calc(1.875rem + 8px); top: 2px; width: calc(100% - 1.875rem - 10px); height: calc(100% - 4px); font-weight: 600; }
+#cues .gone { display: grid; grid-template-rows: 1fr; color: var(--quiet); transition: grid-template-rows .2s var(--arrive), opacity .15s var(--hover); } .gone > div { overflow: hidden; min-height: 0; display: flex; align-items: center; justify-content: space-between; padding-left: calc(1.875rem + 18px); } .gone .b { color: var(--ink); margin: 2px 2px 2px 0; } #cues .gone.fold { grid-template-rows: 0fr; opacity: 0; }
+.none { padding: 20px 8px; color: var(--quiet); } .none .b { margin-top: 14px; color: var(--ink); }
+
+#go { grid-area: go; margin: 8px 8px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 14px; padding: 0 18px; border-radius: var(--r2); background: linear-gradient(#F8F4F0, #E9E1DA); color: #1A1315; text-align: left; box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(0 0 0 / .5); transition: scale .3s var(--lively), filter .12s var(--hover); }
+#go b { font-size: var(--t3); font-weight: 600; letter-spacing: -.025em; line-height: 1; } #go span { min-width: 0; display: grid; line-height: 1.3; font-size: var(--t1); } #go em { font-style: normal; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #go small { font-size: var(--t0); line-height: 1.35; color: #5B4D4A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#go { position: relative; overflow: hidden; } #go > * { position: relative; } #go::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(191 230 162 / .55), rgb(160 212 122 / .8)); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; opacity: 0; transition: opacity .3s var(--hover); } #go.run::before { opacity: 1; transition-duration: .08s; }
+#go:active:not([aria-disabled=true]) { scale: .98; filter: brightness(.92); transition-duration: .06s; }
+#go[aria-disabled=true] { background: var(--on-bg); color: var(--quiet); box-shadow: none; } #go[aria-disabled=true] small { color: inherit; }
+@media (hover: hover) and (pointer: fine) { #go:not([aria-disabled=true]):hover { filter: brightness(1.05); } }
+
+/* ------- Stage ------- */
+.stage { grid-area: stage; position: relative; min-height: 0; margin: 0 4px; border-radius: var(--r3); overflow: hidden; background: var(--well); isolation: isolate; }
+.stage::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--inset); pointer-events: none; }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .4s var(--arrive); touch-action: none; cursor: grab; } .ready #gl { opacity: 1; }
+.word { position: absolute; left: 20px; right: 20px; top: 15px; pointer-events: none; text-shadow: 0 1px 2px rgb(0 0 0 / .7), 0 0 14px rgb(0 0 0 / .6); } .word b { display: block; font-size: var(--t3); font-weight: 600; font-stretch: 84%; letter-spacing: -.015em; line-height: 1.1; text-wrap: balance; } .word p { margin-top: 5px; color: rgb(var(--inkc) / .86); }
+.pin { position: absolute; left: 0; top: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; display: grid; place-items: center; border-radius: 50%; background: rgb(21 16 18 / .78); box-shadow: inset 0 0 0 2px var(--c), 0 2px 5px rgb(0 0 0 / .6); font-size: var(--t0); font-weight: 600; cursor: grab; opacity: 0; transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px)); scale: .82; transition: opacity .15s var(--hover), scale .3s var(--lively); touch-action: none; }
+.pin::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+.stage:focus-within .pin { opacity: .85; } .pin.dark { box-shadow: inset 0 0 0 1.5px rgb(var(--inkc) / .45); }
+.pin[aria-pressed=true] { opacity: 1 !important; scale: 1; z-index: 2; background: var(--ink); color: var(--ground); box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--c), 0 4px 8px rgb(0 0 0 / .6); }
+.pin:active { cursor: grabbing; scale: 1.12; transition-duration: .06s; } .pin:focus-visible { border-radius: 50%; outline-offset: 5px; }
+@media (hover: none) { .pin { opacity: .85; } }
+@media (hover: hover) and (pointer: fine) { .stage:hover .pin { opacity: .85; } .pin:hover { scale: 1; } #head button:hover::before { scale: 1.15; } .stage .pin:hover { opacity: 1; } }
+.read { position: absolute; left: 0; top: 0; z-index: 3; padding: 5px 9px; border-radius: var(--r1); background: var(--menu); box-shadow: var(--float); white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(calc(var(--x) * 1px - 50%), calc(var(--y) * 1px + 24px)); transition: opacity .12s var(--hover); } .read.on { opacity: 1; }
+.flat { position: absolute; inset: 0; display: none; place-content: center; justify-items: center; gap: 12px; padding: 90px 24px 24px; text-align: center; color: var(--quiet); } .no3d .flat { display: grid; } .no3d .pin, .no3d .pin.hot { display: none; } .flat svg { width: min(380px, 80%); }
+
+/* What is changed most, beside the light itself */
+#quick { position: absolute; left: 0; top: 0; z-index: 3; display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--menu); box-shadow: var(--float); transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px - 50%)); opacity: 0; visibility: hidden; transition: opacity .15s var(--hover), visibility 0s .15s; }
+.stage:focus-within #quick, body:has(#gelpop:popover-open) #quick { opacity: 1; visibility: visible; transition-delay: 0s; } @media (hover: hover) and (pointer: fine) { .stage:hover #quick { opacity: 1; visibility: visible; transition-delay: 0s; } } .stage.held #quick, .no3d #quick, .empty #quick { opacity: 0 !important; visibility: hidden !important; }
+.qlv { position: relative; width: 104px; height: 28px; border-radius: var(--r1); overflow: hidden; background: var(--well); } .qlv i { position: absolute; inset: 0; background: var(--c); opacity: .55; transform: scaleX(var(--v)); transform-origin: 0 50%; } .qlv b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; text-shadow: 0 0 3px #000, 0 1px 2px #000; pointer-events: none; } .qlv input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: none; } .qlv:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: -2px; } .qlv:has(:active) i { opacity: .75; }
+#qgel { width: 28px; min-height: 28px; padding: 0; } #qgel i { width: 18px; height: 18px; border-radius: 3px; background: var(--c); box-shadow: inset 0 1px 0 rgb(255 255 255 / .25); transition: scale .3s var(--lively); }
+@media (hover: hover) and (pointer: fine) { .qlv:hover i { opacity: .68; } #qgel:hover i { scale: 1.12; } }
+#gelpop { width: 236px; min-width: 0; padding: 4px; } #gelpop .gels { margin: 0; }
+.pin.off { display: none; } .pin.off.hot { display: grid; } .pin.hot { opacity: 1 !important; scale: 1; }
+
+/* ------- The fade ------- */
+.fade { grid-area: fade; min-width: 0; margin: 0 4px; padding: 6px 4px 10px; display: flex; flex-direction: column; }
+/* the play button sits where the time begins */
+.fcap { display: flex; align-items: center; gap: 10px; padding: 0 0 0 8px; } .fcap p { margin-right: auto; color: var(--quiet); }
+/* play turns into stop, one shape */
+#play { width: 32px; padding: 0; } #play i { width: 14px; height: 14px; background: currentColor; clip-path: polygon(14% 4%, 96% 50%, 96% 50%, 14% 96%); transition: clip-path .33s var(--spring); } #play[aria-pressed=true] i { clip-path: polygon(10% 10%, 90% 10%, 90% 90%, 10% 90%); }
+.rows { position: relative; display: grid; grid-template-columns: 14.5rem minmax(0, 1fr); }
+.ruler { position: relative; height: 2rem; font-size: var(--t0); color: var(--quiet); cursor: col-resize; touch-action: none; } .ruler span { position: absolute; bottom: 7px; padding-left: 9px; }
+.grid { position: absolute; inset: 32px 0 0 14.5rem; pointer-events: none; } .grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgb(var(--inkc) / .05); }
+.chan { display: grid; grid-template-columns: 20px .6rem minmax(0, 1fr) auto; align-items: center; gap: 0 8px; height: 1.625rem; padding: 0 6px 0 8px; border-radius: var(--r1); text-align: left; transition: background-color .12s var(--hover); }
+.chan i { width: 12px; height: 12px; margin: auto; border-radius: 4px; background: var(--c); box-shadow: var(--lit); opacity: calc(.25 + .75 * var(--lv)); } .chan span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .chan b { font-weight: 400; color: var(--quiet); } .chan em { min-width: 38px; padding: 2px 6px; border-radius: 4px; text-align: right; font-style: normal; font-size: var(--t0); color: var(--quiet); transition: background-color .12s var(--hover), color .12s var(--hover); } .chan:not(.bad) em { cursor: ew-resize; touch-action: none; position: relative; } .chan:not(.bad) em::before { content: ""; position: absolute; inset: -4px 0; } .chan em:active { background: var(--well); color: var(--ink); } .chan.hot { background: var(--hover-bg); } .chan.bad em { color: var(--fault); }
+.chan[aria-pressed=true] { background: var(--on-bg); font-weight: 600; } .chan[aria-pressed=true] em { font-weight: 400; } .chan:active { background: var(--on-bg); }
+.lane { position: relative; height: 1.625rem; }
+.fx { position: absolute; top: 3px; bottom: 3px; left: calc(var(--d) * 100%); width: calc(var(--t) * 100%); min-width: 10px; cursor: grab; touch-action: none; } .fx:active { cursor: grabbing; }
+.fx::before { content: ""; position: absolute; inset: 0; border-radius: 4px; background: rgb(var(--inkc) / .07); transition: background-color .12s var(--hover); }
+.fx i { position: absolute; inset: 0; border-radius: 4px; background: linear-gradient(90deg, var(--a), var(--b)); clip-path: polygon(0 calc(100% - var(--p) * 100%), 100% calc(100% - var(--q) * 100%), 100% 100%, 0 100%); }
+.fx:active::before { background: rgb(var(--inkc) / .2); }
+.fx::after { content: ""; position: absolute; inset: -3px 0; }
+.end { position: absolute; z-index: 1; top: -3px; bottom: -3px; right: -17px; width: 24px; cursor: ew-resize; touch-action: none; } .end::before { content: ""; position: absolute; left: 3px; top: 6px; bottom: 6px; width: 4px; border-radius: 2px; background: var(--ink); opacity: 0; transition: opacity .12s var(--hover); } .end:active::before, .end:focus-visible::before, .chan[aria-pressed=true] + .lane .end::before { opacity: .9; }
+@media (hover: hover) and (pointer: fine) { .chan:not([aria-pressed=true]):hover { background: var(--hover-bg); } .chan:not(.bad):hover em { background: var(--well); color: var(--ink); } .fx:hover::before { background: rgb(var(--inkc) / .14); } .fx:hover .end::before, .lane:hover .end::before { opacity: .9; } }
+.lane p { position: absolute; inset: 0 auto 0 0; display: flex; align-items: center; font-size: var(--t0); color: rgb(var(--inkc) / .6); }
+.lane .tt { pointer-events: none; left: calc((var(--d) + var(--t)) * 100% + 12px); white-space: nowrap; }
+#head { position: absolute; z-index: 2; left: 14.5rem; right: 0; top: 0; bottom: 0; pointer-events: none; transform: translateX(calc(var(--h, 0) * (100%))); } #head::before { content: ""; position: absolute; left: -.75px; top: 28px; bottom: 0; width: 1.5px; background: var(--live); } #head button { position: absolute; left: -12px; top: 5px; width: 24px; height: 24px; pointer-events: auto; cursor: grab; touch-action: none; } #head button::before { content: ""; position: absolute; inset: 7px 7px 5px; border-radius: 3px 3px 6px 6px; background: var(--live); transition: scale .3s var(--lively); } #head button:active::before { scale: 1.3; transition-duration: .06s; } #head button::after { content: ""; position: absolute; inset: -4px -10px; }
+.wrap { overflow: hidden; margin: 0 4px 0 4px; padding-right: 8px; }
+
+/* ------- The look: one light, or the cue itself ------- */
+.look { grid-area: look; display: flex; flex-direction: column; min-height: 0; padding: 0 16px 0 12px; }
+.seg { position: relative; flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 4px; border-radius: var(--r2); background: var(--well); box-shadow: var(--inset); }
+.seg button { position: relative; min-height: 28px; border-radius: var(--r1); font-weight: 500; color: var(--quiet); transition: color .12s var(--hover); } .seg [aria-pressed=true], .seg [aria-selected=true] { color: var(--ink); } .seg button:active { color: var(--ink); } .seg:active .thumb { background: #41363A; }
+.seg button::before { content: ""; position: absolute; inset: -4px 0; } 
+.thumb { position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / var(--n, 2)); border-radius: var(--r1); background: #362C30; box-shadow: var(--lit), 0 1px 2px rgb(0 0 0 / .5); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .33s var(--spring), background-color .12s var(--hover); }
+@media (hover: hover) and (pointer: fine) { .seg button:hover { color: var(--ink); } }
+.pan { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(var(--inkc) / .2) transparent; margin: 0 -12px; padding: 18px 12px 16px; display: grid; align-content: start; gap: 22px; }
+.pan[hidden] { display: none; }
+.who { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .who h2 { font-size: var(--t2); line-height: 1.3; letter-spacing: -.012em; }
+.f { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; } .f > label, .f > .lab { font-weight: 500; }
+.num { display: flex; align-items: center; gap: 6px; color: var(--quiet); } .num input { width: 3.75rem; text-align: right; } .num span { width: 16px; }
+.in { width: 100%; height: 2.125rem; padding: 0 9px; border: 0; border-radius: var(--r1); background: var(--well); color: var(--ink); box-shadow: inset 0 0 0 1px rgb(var(--inkc) / .5); transition: box-shadow .12s var(--hover); } .in:focus { outline: 0; box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 3px rgb(var(--inkc) / .14); } .in[aria-invalid=true] { box-shadow: inset 0 0 0 1.5px var(--fault); }
+@media (hover: hover) and (pointer: fine) { .in:not(:focus, [aria-invalid=true]):hover { box-shadow: inset 0 0 0 1px rgb(var(--inkc) / .72); } .sl:hover::-webkit-slider-thumb { scale: 1.08; } }
+.err { grid-column: 1 / -1; color: var(--fault); }
+.sl { grid-column: 1 / -1; appearance: none; display: block; width: 100%; height: 24px; margin: 0; background: none; cursor: grab; touch-action: pan-y; } .sl:active { cursor: grabbing; }
+.sl::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--c, var(--ink)), var(--c, var(--ink))) 0 / calc(8px + var(--v) * (100% - 16px)) 100% no-repeat, rgb(var(--inkc) / .16); }
+.sl::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--c, var(--ink)), var(--c, var(--ink))) 0 / calc(8px + var(--v) * (100% - 16px)) 100% no-repeat, rgb(var(--inkc) / .16); }
+.sl::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -5px; border: 0; border-radius: 50%; background: linear-gradient(#fff, #DDD3CC); box-shadow: 0 0 0 3px var(--ground), 0 2px 4px 2px rgb(0 0 0 / .5); transition: scale .3s var(--lively); } .sl:active::-webkit-slider-thumb { scale: 1.22; transition-duration: .06s; }
+.sl::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #F1EBE6; box-shadow: 0 0 0 3px var(--ground); }
+.ends { grid-column: 1 / -1; display: flex; justify-content: space-between; margin-top: -6px; font-size: var(--t0); color: var(--quiet); }
+.gels { grid-column: 1 / -1; position: relative; display: grid; grid-template-columns: repeat(6, 1fr); border: 0; padding: 0; margin: 0 -3px; }
+.gels label { position: relative; display: block; height: 38px; padding: 3px; cursor: pointer; } .gels label i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(rgb(255 255 255 / .14), transparent 60%) var(--c); box-shadow: inset 0 1px 0 rgb(255 255 255 / .25); transition: scale .3s var(--lively); } .gels input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; } .gels label:active i { scale: .93; transition-duration: .06s; }
+.gels label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: var(--r1); }
+.ring { position: absolute; left: 0; top: 0; width: calc(100% / 6); height: 38px; padding: 1px; transform: translate(calc(var(--gx, 0) * 100%), calc(var(--gy, 0) * 100%)); transition: transform .33s var(--spring); pointer-events: none; } .ring::before { content: ""; display: block; height: 100%; border-radius: var(--r1); box-shadow: inset 0 0 0 1.5px var(--ink); }
+@media (hover: hover) and (pointer: fine) { .gels label:hover i { scale: 1.05; } }
+.two { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 16px; } .two .f { grid-template-columns: minmax(0, 1fr); } .two .num input { width: 4.5rem; } .two #ax { width: 5.75rem; }
+.diff { padding-top: 18px; border-top: 1px solid var(--hair); display: grid; gap: 8px; } .diff ul { display: grid; gap: 5px; } .diff h3 { font-weight: 600; } .diff li { display: flex; justify-content: space-between; gap: 10px; color: var(--quiet); } .diff li b { font-weight: 500; color: var(--ink); } .diff .b { justify-self: start; margin: 8px 0 0; }
+.note { display: grid; gap: 8px; justify-items: start; color: var(--fault); } .note .b { color: var(--ink); min-width: 104px; }
+/* a button that carries its own answer: words, then a ring, then a tick. Same width throughout */
+.act { position: relative; display: inline-grid; place-items: center; } .act > span { grid-area: 1 / 1; display: flex; align-items: center; gap: 7px; opacity: 0; visibility: hidden; transform: translateY(5px); transition: opacity .15s var(--hover), transform .2s var(--arrive), visibility 0s .15s; } .act > .on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; } .act > .was { transform: translateY(-5px); }
+.spin { width: 13px; height: 13px; border-radius: 50%; border: 1.6px solid rgb(var(--inkc) / .25); border-top-color: var(--ink); } .on > .spin { animation: turn .7s linear infinite; } @keyframes turn { to { rotate: 1turn; } }
+.act > .on > .tick path { stroke-dashoffset: 0; transition-delay: .08s; }
+.note { transition: opacity .2s var(--hover); } .note.bye { opacity: 0; } .alike { display: flex; align-items: center; gap: 6px; min-height: 2rem; color: var(--quiet); } .alike.new .tick path { animation: draw .24s var(--arrive) .05s backwards; }
+.sw { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 2rem; text-align: left; font-weight: 500; } .sw i { position: relative; flex: none; width: 36px; height: 22px; border-radius: 11px; background: rgb(var(--inkc) / .2); box-shadow: inset 0 1px 2px rgb(0 0 0 / .4); transition: background-color .15s var(--hover); } .sw i::after { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 16px; border-radius: 8px; background: #F1EBE6; box-shadow: 0 1px 2px rgb(0 0 0 / .5); transition: transform .3s var(--lively), width .15s var(--arrive); } .sw[aria-checked=true] i { background: #6E9A52; } .sw[aria-checked=true] i::after { transform: translateX(14px); } .sw:active i::after { width: 19px; } .sw[aria-checked=true]:active i::after { transform: translateX(11px); }
+@media (hover: hover) and (pointer: fine) { .sw:hover i { filter: brightness(1.14); } }
+
+/* ------- Things that float ------- */
+.menu { position: fixed; inset: auto; margin: 0; min-width: 190px; max-width: calc(100vw - 16px); padding: 4px; border: 0; border-radius: var(--r2); background: var(--menu); color: var(--ink); box-shadow: var(--float); opacity: 0; scale: .96; transform-origin: var(--ox, 0) 0; transition: opacity .12s var(--hover), scale .12s var(--arrive), display .12s allow-discrete, overlay .12s allow-discrete; }
+.menu:popover-open { opacity: 1; scale: 1; transition-duration: .18s; } @starting-style { .menu:popover-open { opacity: 0; scale: .96; } }
+.menu .b { display: flex; width: 100%; justify-content: space-between; gap: 24px; padding: 0 10px; } .menu kbd { font: inherit; color: var(--quiet); } .menu .b:active { scale: none; } .menu .act { display: grid; justify-content: stretch; } .menu .act > span { width: 100%; justify-content: space-between; } .menu dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 20px; padding: 8px 12px 10px; } .menu dt { font-weight: 600; } .menu dd { margin: 0; color: var(--quiet); }
+#tip { min-width: 0; padding: 5px 9px; border-radius: var(--r1); pointer-events: none; }
+#toast { position: fixed; z-index: 9; left: 12px; top: 50px; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px 0 16px; border-radius: var(--r2); background: var(--menu); box-shadow: var(--float); opacity: 0; visibility: hidden; transform: translateY(-8px); transition: transform .2s var(--travel), opacity .15s var(--hover), visibility 0s .2s; } #toast.on { opacity: 1; visibility: visible; transform: none; transition: transform .28s var(--travel), opacity .15s var(--hover); }
+#toast button:empty { display: none; } #toast:has(button:empty) { padding-right: 16px; }
+
+.empty .look > *, .empty .fade > *, .empty .tabs, .empty #add, .empty .pin { visibility: hidden; }
+/* ------- Narrower ------- */
+.tabs { grid-area: tabs; display: none; margin: 8px 8px 0; }
+@media (max-width: 70em) {
+  body { grid-template: 3.25rem minmax(200px, 1fr) auto 15.5rem 5rem / 15.5rem minmax(0, 1fr); grid-template-areas: "bar bar" "list stage" "list tabs" "list panel" "go panel"; }
+  .tabs { display: grid; } .tabs [data-tab=cues] { display: none; } .fade, .look { grid-area: panel; grid-row-end: span 2; } body:not([data-tab=fade]) .fade, body[data-tab=fade] .look { display: none; }
+  .look { padding: 0 12px; } .look .seg { display: none; } .pan:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: dense; gap: 18px 28px; } .who, .note { grid-column: 1 / -1; } #pLight > .f, #pLight > .two { grid-column: 1; } #pLight > .gf { grid-column: 2; grid-row: span 2; align-self: start; } .diff { grid-column: 2; grid-row: span 2; border: 0; padding: 0; }
+  .rows { grid-template-columns: 13rem minmax(0, 1fr); } .grid, #head { left: 13rem; } .wrap { margin: 0; } 
+}
+@media (max-width: 43.75em) {
+  body { grid-template: max(52px, 3rem) auto auto minmax(0, 1fr) auto / minmax(0, 1fr); grid-template-areas: "bar" "stage" "tabs" "panel" "go"; }
+  .tabs [data-tab=cues] { display: block; } .list, .fade, .look { grid-area: panel; grid-row-end: auto; } body:not([data-tab=cues]) .list { display: none; } body[data-tab=cues] .look { display: none; }
+  .stage { height: min(44dvh, 78vw); } .word { left: 14px; top: 10px; } .word b { font-size: 1.5rem; }
+  .seg button { min-height: 36px; } .b { min-height: 44px; } .ic { width: 44px; } .saved { font-size: 0; } .saved.bad { font-size: var(--t1); }
+  .cue { min-height: 44px; } .more { width: 44px; top: 0; right: 0; } .cue i { opacity: 0; } .more { opacity: .7; } #cues #now { height: 44px; }
+  .list { padding-top: 4px; } .pan:not([hidden]) { grid-template-columns: minmax(0, 1fr); } #pLight > :is(.f, .gf, .two, .diff) { grid-column: 1; grid-row: auto; }
+  .in, .num input { height: 44px; font-size: 1rem; } .num input { width: 4.25rem; } .sl { height: 44px; } .sl::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; } .gels label, .ring { height: 50px; } .sw { min-height: 44px; }
+  .rows { grid-template-columns: 9.25rem minmax(0, 1fr); } .grid, #head { left: 9.25rem; } #quick { display: none; } #cues .rn { top: 0; height: 44px; } #play { width: 44px; } #cues .did > .tick { top: 14px; } .chan, .lane { height: 44px; } .fx { top: 10px; bottom: 10px; } .chan { padding-right: 8px; } .chan em { display: none; } .chan.bad em { display: block; align-self: center; min-width: 0; padding: 0; font-size: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--fault); } .fade { overflow-y: auto; padding-bottom: 12px; } .end { right: -34px; width: 44px; top: -10px; bottom: -10px; } .end::before { left: 6px; top: 13px; bottom: 13px; } .lane .tt { display: none; }
+  #head button::after { inset: -10px; } #go { margin: 8px 8px 12px; min-height: 56px; padding: 8px 18px; } #go b { font-size: 1.5rem; } #go small { white-space: normal; } .pin::before { inset: -14px; } .fx::after { inset: -10px auto -10px 50%; width: max(100%, 44px); transform: translateX(-50%); } .end { z-index: 1; } .cap .b { min-height: 44px; } .fcap p { display: none; } .fcap h2 { margin-right: auto; } .ruler { height: 44px; } .ruler span { bottom: 12px; } .grid { top: 44px; } #head::before { top: 34px; } #head button { top: 10px; }
+}
+@media (max-height: 40em) and (min-width: 70.01em) { body { grid-template-rows: 2.75rem minmax(160px, 1fr) auto 4.5rem; } .chan, .lane { height: 22px; } }
+/* people who ask for more contrast, or bring their own colours */
+@media (prefers-contrast: more) { :root { --quiet: rgb(var(--inkc) / .9); --hair: rgb(var(--inkc) / .4); --on-bg: rgb(var(--inkc) / .24); } }
+@media (forced-colors: active) { .cue[aria-current=true], .chan[aria-pressed=true], .seg [aria-pressed=true], .in, .b, #go { outline: 1px solid; outline-offset: -1px; } .gels i, .pin, .chan i, .fx i, .qlv i, #qgel i, .sl, .sw i, #now::before, #head::before, #play i { forced-color-adjust: none; } .sw i { outline: 1px solid; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01ms !important; transition-delay: 0s !important; } .tick path { animation: none !important; } .on > .spin { animation-duration: 1.4s; } }
+</style>
+</head>
+<body data-tab="look">
+<header class="bar">
+  <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#F1EBE6"/><path d="M9 5h6l4 14H5z" fill="#151012"/></svg>
+  <h1><button class="b" id="show" aria-haspopup="menu" aria-expanded="false"><span id="title"></span><svg class="chev" viewBox="0 0 9 9" aria-hidden="true"><path d="M1.500 3l3 3 3-3"/></svg></button></h1>
+  <p class="saved" id="saved" role="status"><span>Example show</span><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3.500 8.500l3 3L12.500 5"/></svg></p>
+  <button class="b ic" id="undo" aria-label="Undo" data-tip="Undo, Ctrl Z"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.500 3L2.500 6l3 3M2.500 6h7a3.750 3.750 0 010 7.500H7"/></svg></button>
+  <button class="b ic" id="redo" aria-label="Redo" data-tip="Redo, Ctrl Shift Z"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.500 3l3 3-3 3M13.500 6h-7a3.750 3.750 0 000 7.500H9"/></svg></button>
+</header>
+
+<nav class="list" aria-labelledby="cuesH"><div class="cap"><h2 id="cuesH">Cues</h2><button class="b" id="add">Add cue</button></div><ul id="cues"></ul></nav>
+<button id="go" data-cta="primary"><b>Go</b><span><em id="goName"></em><small id="goHow"></small></span></button>
+
+<main class="stage" id="stage" aria-label="Stage">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="flat"><svg viewBox="0 0 380 190" aria-hidden="true" id="plan"></svg><p id="flatP">This browser can’t draw the stage in 3D. Cues, levels and fades still work.</p></div>
+  <div class="word"><b id="wName"></b><p id="wOn" class="quiet"></p></div>
+  <div id="pins"></div><div id="quick"><button class="b" id="qgel" popovertarget="gelpop" aria-label="Colour"><i></i></button><div class="qlv"><i></i><b id="qlvN"></b><input data-k="lv" type="range" min="0" max="100" aria-label="Level"></div></div><div class="read" id="read" aria-hidden="true"></div>
+</main>
+
+<div class="seg tabs" role="group" aria-label="Panel"><i class="thumb"></i><button data-tab="cues" aria-pressed="false">Cues</button><button data-tab="light" aria-pressed="true">Light</button><button data-tab="fade" aria-pressed="false">Fade</button><button data-tab="info" aria-pressed="false">Info</button></div>
+
+<section class="fade" aria-labelledby="fadeH">
+  <div class="wrap"><div class="rows" id="rows"><div class="fcap"><h2 id="fadeH">Fade</h2><p id="fadeP"></p><button class="b ic" id="play" aria-label="Play the fade" aria-pressed="false" data-tip="Play the fade, P"><i></i></button></div><div class="ruler" id="ruler"></div><div class="grid" id="grid"></div></div></div>
+</section>
+
+<section class="look" aria-label="Look">
+  <div class="seg" role="group" aria-label="Edit"><i class="thumb"></i><button data-edit="light" aria-pressed="true">Light</button><button data-edit="cue" aria-pressed="false">Cue</button></div>
+  <div class="pan" id="pLight">
+    <div class="who"><h2 id="lName"></h2><span class="quiet" id="lUse"></span></div>
+    <div class="note" id="fault" hidden><p id="faultP"></p><button class="b line act" id="check"><span class="on">Check again</span><span><i class="spin"></i>Checking</span><span><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3.500 8.500l3 3L12.500 5"/></svg>Answering</span></button></div>
+    <div class="f"><label for="lv">Level</label><div class="num"><input class="in" data-k="lv" inputmode="decimal" aria-label="Level, percent"><span>%</span></div><input class="sl" id="lv" data-k="lv" type="range" min="0" max="100"></div>
+    <div class="f gf"><span class="lab" id="gelL">Colour</span><span class="quiet" id="gelN"></span><fieldset class="gels" aria-labelledby="gelL"><i class="ring"></i></fieldset></div>
+    <div class="f"><label for="sp">Spread</label><div class="num"><input class="in" data-k="s" inputmode="decimal" aria-label="Spread, degrees"><span>°</span></div><input class="sl" id="sp" data-k="s" type="range" min="8" max="100"></div>
+    <div class="f"><label for="ed">Edge</label><input class="sl" id="ed" data-k="f" type="range" min="0" max="100"><div class="ends" aria-hidden="true"><span>Sharp</span><span>Soft</span></div></div>
+    <div class="two"><div class="f"><label for="ax" id="axL">Across</label><div class="num"><input class="in" id="ax" data-k="x" autocomplete="off"></div></div><div class="f"><label for="az" id="azL">From the front</label><div class="num"><input class="in" id="az" data-k="z" inputmode="decimal" autocomplete="off"><span>m</span></div></div></div>
+    <div class="diff" id="diff"></div>
+  </div>
+  <div class="pan" id="pCue" hidden>
+    <div class="f"><label for="cn">Name</label><input class="in" id="cn" maxlength="80" style="grid-column:1/-1" autocomplete="off"></div>
+    <div class="f"><label for="co">Called on</label><input class="in" id="co" maxlength="120" style="grid-column:1/-1" autocomplete="off" aria-describedby="coH"><small id="coH" class="quiet" style="grid-column:1/-1;font-size:var(--t0)">The words the stage manager waits for.</small></div>
+    <div class="two"><div class="f"><label for="cu">Number</label><div class="num"><input class="in" id="cu" inputmode="decimal" maxlength="6"></div><p class="err" id="cuE" role="alert"></p></div><div class="f"><label for="ct">Whole fade</label><div class="num"><input class="in" id="ct" inputmode="decimal" maxlength="5"><span>s</span></div></div></div>
+    <button class="sw" role="switch" id="fol" aria-checked="false"><span>Runs by itself after <span id="folN">the cue before</span></span><i></i></button>
+  </div>
+</section>
+
+<div id="toast" role="status"><span></span><button class="b"></button></div>
+<div class="menu" id="menu" popover role="menu"></div>
+<div class="menu" id="gelpop" popover><fieldset class="gels" aria-label="Colour"><i class="ring"></i></fieldset></div>
+<div class="menu" id="tip" popover="manual" role="tooltip"></div>
+<p class="vh" id="said" aria-live="polite"></p>
+
+<script type="module">
+/*DATA*/
+/*SCENE*/
+/*APP*/
+</script>
+<noscript><p style="position:fixed;inset:auto 0 0;padding:20px;background:#2a2125">Standby needs JavaScript, and it’s off in this browser.</p></noscript>
+</body>
+</html>

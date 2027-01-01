@@ -1,0 +1,19 @@
+name: A page came out generic
+description: Show what Afterglow made and what gave it away
+labels: [result]
+body:
+  - type: textarea
+    id: prompt
+    attributes: { label: What you asked for, description: The prompt as you typed it. Leave out anything private. }
+    validations: { required: true }
+  - type: textarea
+    id: shot
+    attributes: { label: Screenshot, description: Drag one in. A phone one helps too. }
+    validations: { required: true }
+  - type: textarea
+    id: tell
+    attributes: { label: What gave it away }
+    validations: { required: true }
+  - type: input
+    id: agent
+    attributes: { label: Agent and model, placeholder: "Claude Code, Opus 5.6" }

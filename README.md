@@ -2,44 +2,100 @@
 
 **The page they still see after they close the tab.**
 
-Afterglow is a skill for Claude that designs, builds and audits landing pages, sales pages and app screens. It aims for two things at once: a stranger takes the next step, and someone who did not can still describe the page the next day.
+A skill for Claude Code and other coding agents that builds landing pages and app screens around one thing people will remember, then finishes every small detail around it.
 
-## What it does
+```sh
+npx skills add way2pramil/afterglow
+```
 
-- Gives each page one signature moment, drawn from the offer itself
-- Finishes the small things: hover, press, springs, shadows, spacing, every state of every control
-- Counts clicks and mouse travel in app screens, and shortens them
-- Never invents reviews, logos or numbers
-- Checks the result in a real browser before handing it over
+[![Dragging a light across a stage, trying colours on it, then pressing Go](assets/demo-standby.webp)](https://way2pramil.github.io/afterglow/examples/standby/)
+
+*An app screen made with Afterglow. [Try it](https://way2pramil.github.io/afterglow/examples/standby/): drag the light, point at a colour, press Go.*
+
+[![Loading furniture into a lorry while the price changes, then following the lorry down the street](assets/demo-load-the-lorry.webp)](https://way2pramil.github.io/afterglow/examples/load-the-lorry/)
+
+*A landing page made with Afterglow. [Try it](https://way2pramil.github.io/afterglow/examples/load-the-lorry/): load the lorry and it tells you the price.*
+
+## Why it looks different
+
+Most generated pages fail in one of two ways. They are tidy and forgettable, or they have a big hero and nothing finished behind it. Afterglow works on both.
+
+- **One signature, from the offer itself.** Before any layout, it looks for the moment you would tell a friend about: "it's the site where you load the lorry". Put a competitor's logo on it, and if it still works, it is thrown out.
+- **Small things, with real numbers.** Hover, press, springs, shadows, corners, spacing and every state of every control have their own rules, and each number lives in one file, so the rules do not argue with each other.
+- **Effort is counted.** For app screens it measures clicks and mouse travel for the daily jobs, then shortens them. In the stage example, seven jobs went from about 7,600 to 3,800 pixels of mouse travel.
+- **Buttons answer for themselves.** Press, working, done and failed happen in the button, not in a corner.
+- **It checks itself.** It opens the page in a real browser, runs its own checks on it, and reviews it as a tired buyer.
+- **Nothing invented.** No fake reviews, logos, ratings or countdowns. Missing proof is listed for you to fill in.
 
 ## Install
 
-```
-git clone https://github.com/way2pramil/afterglow ~/.claude/skills/afterglow
+**Any agent that reads skills**
+
+```sh
+npx skills add way2pramil/afterglow
 ```
 
-Update it later with `git -C ~/.claude/skills/afterglow pull`.
+**Claude Code, as a plugin**
+
+```
+/plugin marketplace add way2pramil/afterglow
+/plugin install afterglow@afterglow
+```
+
+**By hand**
+
+```sh
+git clone https://github.com/way2pramil/afterglow
+cp -r afterglow/skills/afterglow ~/.claude/skills/
+```
 
 ## Use
 
-Ask for a page, an app screen or an audit, or type `/afterglow`:
+Ask in your own words, or type the command:
 
 ```
-/afterglow build a landing page for a two-van moving company
+/afterglow a landing page for a two-van moving company
 /afterglow this dashboard looks generic, fix it
 /afterglow audit https://example.com
+/afterglow make the pricing section feel finished
 ```
 
-## Inside
+It works best when you bring real material: photos, prices, numbers, and one or two sites you admire.
 
-| Path | What it holds |
+## What is inside
+
+| File | What it decides |
 |---|---|
-| `SKILL.md` | The steps, and which file owns which question |
-| `references/` | Signature, craft, feel, surfaces, structure, type and colour, words, conversion, app screens, resilience, audit |
-| `scripts/audit_page.js` | Contrast, targets, layout and headings |
-| `scripts/feel_page.js` | Hover, press, easing, focus and icons |
-| `scripts/type_page.js` | Text sizes, and what larger text does |
-| `scripts/effort.js` | Clicks and mouse travel for each job |
-| `scripts/stress_page.js` | Long words, wide spacing and right-to-left |
-| `scripts/drive_frames.js` | Keeps a page moving in a browser that is not drawing it |
-| `evals/` | One test case with its graders |
+| [`SKILL.md`](skills/afterglow/SKILL.md) | The steps, and which file answers which question |
+| [`signature.md`](skills/afterglow/references/signature.md) | Finding the one thing people remember |
+| [`craft.md`](skills/afterglow/references/craft.md) | The world it lives in, the scroll story, 3D without photos |
+| [`microdetail.md`](skills/afterglow/references/microdetail.md) | Finishing a section up close |
+| [`feel.md`](skills/afterglow/references/feel.md) | Hover, press, drag, curves, springs, icons |
+| [`surfaces.md`](skills/afterglow/references/surfaces.md) | When to use a box, and when to remove it |
+| [`structure.md`](skills/afterglow/references/structure.md) | Grid, headings and rhythm |
+| [`visual-direction.md`](skills/afterglow/references/visual-direction.md) | Type and colour |
+| [`product-ui.md`](skills/afterglow/references/product-ui.md) | App screens, tools, states, short paths |
+| [`conversion.md`](skills/afterglow/references/conversion.md) | Page order, forms, pricing |
+| [`voice.md`](skills/afterglow/references/voice.md) | Writing like a person |
+
+The scripts run on any page, with or without the skill. Paste one into the browser console:
+
+| Script | What it finds |
+|---|---|
+| [`audit_page.js`](skills/afterglow/scripts/audit_page.js) | Weak contrast, small targets, layout that drifts |
+| [`feel_page.js`](skills/afterglow/scripts/feel_page.js) | Slow easing, missing press states, boxes inside boxes |
+| [`type_page.js`](skills/afterglow/scripts/type_page.js) | Sizes too close together, text cut when the reader makes it larger |
+| [`effort.js`](skills/afterglow/scripts/effort.js) | Clicks, mouse travel and time for each job |
+| [`stress_page.js`](skills/afterglow/scripts/stress_page.js) | What breaks with long words or right-to-left |
+
+## What it will not do
+
+- It takes longer than a one-shot prompt, because it renders, checks and fixes.
+- It cannot replace real photos or real customers. It asks for them.
+- It does not promise a conversion rate. It gives you two tests to run.
+
+## Contributing
+
+The most useful thing you can send is a page that came out generic, with the prompt. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+[MIT](LICENSE)

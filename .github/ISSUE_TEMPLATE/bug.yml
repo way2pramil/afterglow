@@ -1,0 +1,11 @@
+name: Something is broken
+description: Install trouble, a script error, or two rules that disagree
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: The steps and the error text. }
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes: { label: Agent and system, placeholder: "Claude Code on Windows 11" }
