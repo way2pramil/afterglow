@@ -14,7 +14,13 @@
  */
 (async () => {
   const root = document.documentElement;
-  const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }); };
+  const seen = (e) => {                                          // checkVisibility, and the same by hand in a browser without it
+    if (e.checkVisibility) return e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+    if (getComputedStyle(e).visibility !== 'visible') return false;
+    for (let n = e; n; n = n.parentElement) if (getComputedStyle(n).opacity === '0') return false;
+    return true;
+  };
+  const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && seen(e); };
   const label = new Map();                                     // names are fixed before any text changes
   const name = (e) => label.get(e) || e.tagName.toLowerCase();
   const settle = () => new Promise((r) => setTimeout(r, 120));
@@ -30,7 +36,9 @@
   }
 
   const lines = (n) => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()].filter((b) => b.width > 1 && b.height > 1); };
-  const clips = (s, axis) => ['hidden', 'clip'].includes(axis === 'x' ? s.overflowX : s.overflowY);
+  // A clip-path that only follows the edge, such as inset(0 round 8px), cuts like overflow: hidden. Any other may be a wipe or a shape, so its text is left alone
+  const edge = (s) => { const m = s.clipPath.match(/^inset\(([^()]*)\)$/); return !!m && m[1].split('round')[0].trim().split(/\s+/).every((v) => parseFloat(v) <= 0); };
+  const clips = (s, axis) => ['hidden', 'clip'].includes(axis === 'x' ? s.overflowX : s.overflowY) || edge(s);
 
   // Every problem has a stable key, so that a later pass can be compared with the page as it was
   const inspect = () => {
@@ -42,11 +50,14 @@
       if (!r.length) return;
       const left = Math.min(...r.map((b) => b.left)), right = Math.max(...r.map((b) => b.right)), top = Math.min(...r.map((b) => b.top)), bottom = Math.max(...r.map((b) => b.bottom));
       let scroller = false, unseen = false;                    // unseen: moved out of, or cut away by, something around it
+      const around = [];
       for (let p = e; p && p !== document.body; p = p.parentElement) {
         const s = getComputedStyle(p), b = p.getBoundingClientRect();
-        if (['auto', 'scroll'].includes(s.overflowX)) scroller = true;
-        if (scroller) break;
-        if (s.clipPath !== 'none' || (clips(s, 'x') && (left >= b.right || right <= b.left)) || (clips(s, 'y') && (top >= b.bottom || bottom <= b.top))) { unseen = true; break; }
+        if (['auto', 'scroll'].includes(s.overflowX)) { scroller = true; break; }
+        if ((s.clipPath !== 'none' && !edge(s)) || (clips(s, 'x') && (left >= b.right || right <= b.left)) || (clips(s, 'y') && (top >= b.bottom || bottom <= b.top))) { unseen = true; break; }
+        around.push([p, s, b]);
+      }
+      if (!unseen) for (const [p, s, b] of around) {
         if (clips(s, 'x') && (right > b.right + 2 || left < b.left - 2)) { found.set(`x${i}`, `${s.textOverflow === 'ellipsis' ? 'Shortened with an ellipsis' : 'Cut off at the side'}: ${name(e)}`); break; }
         if (clips(s, 'y') && p.clientHeight && bottom > b.bottom + 3 && top < b.bottom && b.bottom - b.top < innerHeight * .9) { found.set(`y${i}`, `Cut off at the bottom: ${name(e)}`); break; }
         const painted = s.borderRightWidth !== '0px' || s.boxShadow !== 'none' || s.backgroundImage !== 'none' || !/, 0\)$|^transparent$/.test(s.backgroundColor);
@@ -54,15 +65,16 @@
       }
       const c = e.closest('button, [role=button], [data-cta], [role=tab], nav a');
       if (c) { const rows = new Set(r.map((b) => Math.round(b.top / 6))).size; if (rows > 1) found.set(`w${i}`, `Label wraps to ${rows} lines: ${name(e)}`); }
-      if (!scroller && !unseen) boxes.push({ i, e, left, right, top, bottom });
+      if (!scroller && !unseen) boxes.push({ i, e, r, left, right, top, bottom });
     });
     boxes.sort((a, b) => a.top - b.top);
     boxes.forEach((a, k) => {
       for (let m = k + 1; m < boxes.length && boxes[m].top < a.bottom; m++) {
         const b = boxes[m];
         if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
-        const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-        if (w > 4 && h > 5) found.set(`o${Math.min(a.i, b.i)}-${Math.max(a.i, b.i)}`, `Text runs into text: ${name(a.e)} and ${name(b.e)}`);
+        if (Math.min(a.right, b.right) - Math.max(a.left, b.left) <= 4) continue;
+        // Line by line, since the box around a wrapped phrase also covers its neighbours in the sentence
+        if (a.r.some((p) => b.r.some((q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 4 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > Math.max(5, Math.min(p.height, q.height) * .25)))) found.set(`o${Math.min(a.i, b.i)}-${Math.max(a.i, b.i)}`, `Text runs into text: ${name(a.e)} and ${name(b.e)}`);
       }
     });
     return found;

@@ -15,6 +15,7 @@ Before a pull request:
 
 ```sh
 python tests/check.py
+node tests/browser.mjs
 ```
 
-It checks the skill's header, the links between files, the scripts, and that each example matches its source. Add a line to `CHANGELOG.md` for anything a user would notice.
+The first checks the skill's header, the links between files, and that each example matches its source. The second runs the page scripts on small pages with known faults. It needs Node 22 and Chrome, Edge or Chromium. A change to a script comes with a page here that fails without it. Add a line to `CHANGELOG.md` for anything a user would notice.

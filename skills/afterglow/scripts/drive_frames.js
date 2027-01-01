@@ -7,7 +7,7 @@
  * whole file as the code to evaluate. It returns "frames already run" if the page is being drawn normally, and then changes
  * nothing but adding the helpers. Otherwise use, each with await, and then take the screenshot:
  *   at('#price', -80)   scroll so that the element is 80px below the top of the window
- *   beat('.story', .4)  scroll to 40% of a pinned section
+ *   beat('.story', .4)  scroll to 40% of a pinned section (the tall one, or the part of it that sticks)
  *   rest(500)           wait half a second
  * Say in the delivery that smoothness and loading time could not be measured this way.
  */
@@ -16,8 +16,14 @@
   const rest = (ms) => new Promise((r) => setTimeout(r, ms));
   const go = async (y) => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, y); dispatchEvent(new Event('scroll')); await rest(1500); return Math.round(scrollY); };
   window.rest = rest;
-  window.at = (q, offset = 0) => go(document.querySelector(q).getBoundingClientRect().top + scrollY + offset);
-  window.beat = (q, share) => { const e = document.querySelector(q); return go(e.getBoundingClientRect().top + scrollY + share * (e.offsetHeight - innerHeight)); };
+  const need = (q) => { const e = document.querySelector(q); if (!e) throw new Error(`Nothing on this page matches ${q}`); return e; };
+  const track = (e) => {                                       // the tall section. Given the part that sticks, the section it sticks in
+    if (e.offsetHeight > innerHeight + 1) return e;
+    for (let n = e; n && n !== document.body; n = n.parentElement) if (getComputedStyle(n).position === 'sticky' || n.parentElement.matches('.pin-spacer')) return n.parentElement;
+    return e;
+  };
+  window.at = (q, offset = 0) => go(need(q).getBoundingClientRect().top + scrollY + offset);
+  window.beat = (q, share) => { const e = track(need(q)), far = e.offsetHeight - innerHeight; if (far < 1) throw new Error(`${q} is no taller than the window, so it has no beats. Use at()`); return go(e.getBoundingClientRect().top + scrollY + share * far); };
   if (runs) return 'frames already run';
   const channel = new MessageChannel(), waiting = new Map();
   let id = 0, last = 0;

@@ -6,7 +6,9 @@
  *
  * `large` is measured with the root text size doubled, and then with the wider letter, word and
  * line spacing of WCAG 1.4.12. Everything is put back afterwards. It finds cut text and text that
- * did not grow. It does not judge contrast (audit_page.js) or look at the page for you.
+ * did not grow. Doubling the root stands for the reader's own text size setting in the browser, which
+ * sizes in px ignore. Browser zoom is another thing: it enlarges px too, and acts like a narrower
+ * window, so check it by running audit_page.js at half the width. It does not judge contrast (audit_page.js) or look at the page for you.
  */
 (async () => {
   const root = document.documentElement, fail = [], warn = [], large = [];
@@ -29,18 +31,44 @@
     if (t.length > 20 && c.textTransform === 'uppercase') warn.push(`A long label in capitals: ${name(e)}`);
     if (t.length > 30 && s < 13 && lines > 2) warn.push(`Sentences at ${s}px: ${name(e)}`);
   }
-  const cut = () => new Set(list().filter((e) => { const c = getComputedStyle(e); return (/hidden|clip/.test(c.overflowX) && e.scrollWidth > e.clientWidth + 1) || (/hidden|clip/.test(c.overflowY) && e.scrollHeight > e.clientHeight + 2); }));
+  const written = (e) => { if (e.matches('input, textarea, select')) return [e.getBoundingClientRect()]; const r = document.createRange(); return [...e.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).flatMap((n) => { r.selectNodeContents(n); return [...r.getClientRects()]; }); };
+  const cutBy = (e) => {                                       // the box that cuts this text, or null
+    const c = getComputedStyle(e), lines = written(e), slack = px(e) * .3;
+    if ((/hidden|clip/.test(c.overflowX) && e.scrollWidth > e.clientWidth + 1) || (/hidden|clip/.test(c.overflowY) && e.scrollHeight > e.clientHeight + 2)) return e;
+    for (let p = e; p && p !== root;) {                       // then the boxes around it. What is placed absolutely is only cut by the box it is placed in
+      const s = getComputedStyle(p), b = p.getBoundingClientRect();
+      if (p !== e) {
+        if (/auto|scroll/.test(s.overflowX + s.overflowY)) return null;
+        if (/hidden|clip/.test(s.overflowX) && lines.some((r) => r.right > b.right + 2 || r.left < b.left - 2)) return p;
+        if (/hidden|clip/.test(s.overflowY) && lines.some((r) => r.bottom > b.bottom + slack || r.top < b.top - slack)) return p;
+      }
+      p = s.position === 'fixed' ? null : s.position === 'absolute' ? p.offsetParent : p.parentElement;
+    }
+    return null;
+  };
+  const cut = () => new Map(list().map((e) => [e, cutBy(e)]).filter(([, box]) => box));
+  const tell = (title) => {                                    // one line for each box, however much text it cuts
+    const by = new Map(); for (const [e, box] of cut()) if (!before.has(e)) by.set(box, [...(by.get(box) || []), e]);
+    for (const [box, l] of by) large.push(`${title}: ${l.slice(0, 4).map(name).join('; ')}${l.length > 4 ? `; and ${l.length - 4} more` : ''}${l.includes(box) ? '' : ` (by ${box.tagName.toLowerCase()}${box.id ? '#' + box.id : box.classList[0] ? '.' + box.classList[0] : ''})`}`);
+  };
   const before = cut(), was = new Map(els.map((e) => [e, px(e)])), old = root.style.fontSize, base = parseFloat(getComputedStyle(root).fontSize);
   const wide = root.scrollWidth - root.clientWidth;
-  root.style.fontSize = base * 2 + 'px'; await wait(500);
-  const stuck = els.filter((e) => e.isConnected && shown(e) && px(e) < was.get(e) * 1.2);
-  if (stuck.length) large.push(`Does not grow with the reader's text size (${stuck.length}): ${stuck.slice(0, 4).map(name).join('; ')}`);
-  for (const e of cut()) if (!before.has(e)) large.push(`Cut at 200% text: ${name(e)}`);
-  if (root.scrollWidth - root.clientWidth > Math.max(1, wide)) large.push(`Sideways scroll at 200% text: ${root.scrollWidth - root.clientWidth}px`);
-  root.style.fontSize = old;
   const st = document.createElement('style'); st.textContent = '* { letter-spacing: .12em !important; word-spacing: .16em !important; line-height: 1.5 !important; }';
-  document.head.append(st); await wait(400);
-  for (const e of cut()) if (!before.has(e)) large.push(`Cut with wider spacing: ${name(e)}`);
-  st.remove(); await wait(200);
+  // The real setting also doubles the em and rem in media queries, which the root size does not reach, so they are doubled here
+  const medias = [], widen = (rules) => { for (const q of rules) { if (q.media && /[\d.]r?em\b/.test(q.media.mediaText)) medias.push([q.media, q.media.mediaText]); if (q.cssRules) widen(q.cssRules); } };
+  for (const sheet of document.styleSheets) try { widen([{ media: sheet.media }, ...sheet.cssRules]); } catch {}   // a sheet from another site cannot be read
+  const narrow = () => { for (const [m, t] of medias) m.mediaText = t; };
+  try {
+    for (const [m, t] of medias) m.mediaText = t.replace(/([\d.]+)(?=r?em\b)/g, (n) => n * 2);
+    root.style.fontSize = base * 2 + 'px'; await wait(500);
+    const stuck = els.filter((e) => e.isConnected && shown(e) && px(e) < was.get(e) * 1.2);
+    if (stuck.length) large.push(`Ignores the reader's own text size setting, though browser zoom still works. Use rem (${stuck.length}): ${stuck.slice(0, 4).map(name).join('; ')}`);
+    tell('Cut at 200% text');
+    if (root.scrollWidth - root.clientWidth > Math.max(1, wide)) large.push(`Sideways scroll at 200% text: ${root.scrollWidth - root.clientWidth}px`);
+    root.style.fontSize = old; narrow();
+    document.head.append(st); await wait(400);
+    tell('Cut with wider spacing');
+  } finally { root.style.fontSize = old; narrow(); st.remove(); }       // whatever happens, the page gets its own sizes back
+  await wait(200);
   return { sizes: Object.fromEntries(steps.map((s) => [s + 'px', sizes[s].length])), fail, warn, large };
 })();

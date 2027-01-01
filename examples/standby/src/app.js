@@ -83,6 +83,9 @@ const side = (x) => Math.abs(x) < .05 ? 'Centre' : `${round(Math.abs(x))} ${x < 
 const text = { lv: (q) => q.lv, s: (q) => round(q.s, 0), f: (q) => Math.round(q.f * 100), x: (q) => side(q.x), z: (q) => round(LIGHTS[L].cloth ? q.z : 4 - q.z) };
 function thumb(g) { const all = $$('button', g).filter((b) => b.offsetWidth), i = all.findIndex((b) => b.getAttribute('aria-pressed') === 'true'); g.style.setProperty('--n', all.length || 1); g.style.setProperty('--i', Math.max(0, i)); }
 const GONE = () => `<li class="gone"><div><span>Cue ${gone.n} deleted</span><button class="b" id="back">Undo</button></div></li>`;
+function rule() {                                              // as many times over the lanes as there is room for, at the reader's text size
+  const e = $('#ruler'), room = e.clientWidth / (parseFloat(getComputedStyle(e).fontSize) * 2.2) || 8, most = Math.max(1, Math.min(room, phone.matches ? 5 : 8)), gap = [.1, .25, .5, 1, 2, 5, 10, 30, 60, 120].find((v) => axis / v <= most) || 300; let r = '', gr = ''; for (let t = 0; t <= axis * .985; t += gap) { r += `<span style="left:${t / axis * 100}%">${round(t, 2)}s</span>`; gr += `<i style="left:${t / axis * 100}%"></i>`; } $('#ruler').innerHTML = r; $('#grid').innerHTML = gr;
+}
 function sync() {
   const c = cue(), p = before(), n = S.cues[cur + 1]; document.body.classList.toggle('empty', !c);
   $('#title').textContent = S.title; document.title = `${S.title}, lighting cues`; for (const [id, a, w, k] of [['undo', past, 'Undo', 'Ctrl Z'], ['redo', next, 'Redo', 'Ctrl Shift Z']]) { const b = $('#' + id), t = a.length ? `${w}: ${a.at(-1).what}` : `Nothing to ${w.toLowerCase()}`; b.setAttribute('aria-disabled', !a.length); b.setAttribute('aria-label', t); b.dataset.tip = a.length ? `${t}, ${k}` : t; if (tip.by === b && tip.matches(':popover-open')) { tip.textContent = b.dataset.tip; near(tip, b, false, 8); } }
@@ -95,7 +98,7 @@ function sync() {
   $('#wName').textContent = c?.name || ''; $('#wOn').textContent = c?.on ? `“${c.on}”` : '';
   if (!c) return wake();
   const q = c.look[L], l = LIGHTS[L], T = total(); if (drag !== 'lane') axis = T <= 2 ? Math.max(.5, Math.ceil(T * 1.18 * 2) / 2) : Math.ceil(T * 1.18);
-  const gap = [.1, .25, .5, 1, 2, 5, 10, 30, 60, 120].find((v) => axis / v <= (phone.matches ? 5 : 8)) || 300; let r = '', gr = ''; for (let t = 0; t <= axis * .985; t += gap) { r += `<span style="left:${t / axis * 100}%">${round(t, 2)}s</span>`; gr += `<i style="left:${t / axis * 100}%"></i>`; } $('#ruler').innerHTML = r; $('#grid').innerHTML = gr;
+  rule();
   $('#fadeP').textContent = sec(T); $('#head button').setAttribute('aria-valuemax', round(T));
   rows.forEach((w, i) => { const v = c.look[i], o = p?.look[i] || { lv: 0, g: v.g }, ch = changes(i), A = o.lv ? o.g : v.g, B = v.lv ? v.g : o.g, nm = LIGHTS[i].name; w.chan.setAttribute('aria-pressed', i === L); w.chan.classList.toggle('bad', bad.has(i)); w.chan.style.setProperty('--c', GELS[B][1]); w.fx.style.display = ch ? '' : 'none'; w.tt.textContent = ch ? sec(v.t) : ''; w.hold.textContent = ch || !v.lv ? '' : 'Holds';
     for (const [k, x] of [['--d', v.d / axis], ['--t', v.t / axis], ['--p', Math.max(.08, o.lv / 100)], ['--q', Math.max(.08, v.lv / 100)], ['--a', GELS[A][1]], ['--b', GELS[B][1]]]) w.lane.style.setProperty(k, x);
@@ -116,7 +119,7 @@ function sync() {
 function pick(i) { if (i === L) return; settle(); L = i; fields.forEach((f) => { f.dirty = false; }); sync(); }
 function setEdit(k) { $$('[data-edit]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.edit === k)); $('#pLight').hidden = k !== 'light'; $('#pCue').hidden = k !== 'cue'; thumb($('.look .seg')); tabs(); }
 function tabs() { const at = document.body.dataset.tab, k = at !== 'look' ? at : $('#pCue').hidden ? 'light' : 'info'; $$('button[data-tab]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tab === k)); thumb($('.tabs')); }
-function setTab(k) { const e = { light: 'light', info: 'cue' }[k]; document.body.dataset.tab = e ? 'look' : k; if (e) setEdit(e); else tabs(); if (k === 'cues') { sync(); reveal(); } }
+function setTab(k) { const e = { light: 'light', info: 'cue' }[k]; document.body.dataset.tab = e ? 'look' : k; if (e) setEdit(e); else tabs(); if (k === 'cues') { sync(); reveal(); } if (k === 'fade') rule(); }
 $$('[data-edit]').forEach((b) => { b.onclick = () => setEdit(b.dataset.edit); }); $$('button[data-tab]').forEach((b) => { b.onclick = () => setTab(b.dataset.tab); });
 
 /* ---- editing one light ---- */
@@ -212,7 +215,7 @@ $('#gelpop').addEventListener('focusin', (e) => { if (e.target.matches(':focus-v
 $('#gelpop').addEventListener('beforetoggle', (e) => { const p = $('#gelpop'); if (e.newState !== 'open') { peek = null; byRest = false; return wake(); } const r = $('#qgel').getBoundingClientRect(), up = r.bottom + 96 > innerHeight; p.style.left = clamp(r.left - 30, 8, innerWidth - 244) + 'px'; p.style.top = (up ? r.top - 90 : r.bottom + 6) + 'px'; p.style.transformOrigin = `44px ${up ? '100%' : '0'}`; });
 
 /* ---- start ---- */
-function fit() { const r = $('#stage').getBoundingClientRect(); size = [r.width, r.height]; stage3d?.size(...size); if (!phone.matches && document.body.dataset.tab === 'cues') setTab('light'); $$('.seg').forEach(thumb); wake(); }
+function fit() { const r = $('#stage').getBoundingClientRect(); size = [r.width, r.height]; stage3d?.size(...size); if (!phone.matches && document.body.dataset.tab === 'cues') setTab('light'); $$('.seg').forEach(thumb); rule(); wake(); }
 phone.addEventListener('change', () => sync()); new ResizeObserver(fit).observe($('#stage')); head = total(); sync(); setTab('light'); reveal();
 const flat = (on) => { document.body.classList.toggle('no3d', on); wake(); };
 makeStage($('#gl')).then((s) => { stage3d = s; fit(); s.lost(flat); document.body.classList.add('ready'); }).catch((e) => { console.warn('Stage not drawn:', e.message); flat(true); });

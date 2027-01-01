@@ -12,9 +12,15 @@
 (async () => {
   const fail = [], warn = [], info = {};
   const vw = document.documentElement.clientWidth, vh = innerHeight;
-  const CONTROL = 'a[href], button, summary, select, textarea, input:not([type=hidden]), [role=button], [role=switch], [role=tab], [role=option], label:has(input)';
+  const CONTROL = 'a[href], button, summary, select, textarea, input:not([type=hidden]), [role=button], [role=switch], [role=tab], [role=option]' + (CSS.supports('selector(:has(a))') ? ', label:has(input)' : '');
   const ok = (e) => !e.closest('[data-feel-ok]');
-  const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }); };
+  const seen = (e) => {                                          // checkVisibility, and the same by hand in a browser without it
+    if (e.checkVisibility) return e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+    if (getComputedStyle(e).visibility !== 'visible') return false;
+    for (let n = e; n; n = n.parentElement) if (getComputedStyle(n).opacity === '0') return false;
+    return true;
+  };
+  const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && seen(e); };
   const name = (e) => {
     const t = (e.getAttribute('aria-label') || e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 32);
     const c = typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : '';
@@ -23,7 +29,15 @@
   const list = (items, n = 6) => { const u = [...new Set(items)]; return u.slice(0, n).join('; ') + (u.length > n ? `; and ${u.length - n} more` : ''); };
   const say = (to, title, items, n) => { if (items.length) to.push(`${title}: ${list(items, n)}`); };
   const num = (v) => parseFloat(v) || 0;
-  const split = (s) => s.split(/,(?![^(]*\))/).map((x) => x.trim());
+  const split = (s) => {                                        // at the commas that are not inside brackets
+    const out = ['']; let deep = 0;
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === '\\') { out[out.length - 1] += s[i] + (s[++i] || ''); continue; }
+      if ('(['.includes(s[i])) deep++; else if (')]'.includes(s[i])) deep--;
+      if (s[i] === ',' && !deep) out.push(''); else out[out.length - 1] += s[i];
+    }
+    return out.map((x) => x.trim());
+  };
   const els = [...document.body.querySelectorAll('*')].filter((e) => !(e instanceof SVGElement && e.tagName !== 'svg') && !e.matches('script, style, noscript, template') && ok(e));
   const shown = els.filter(visible), css = new Map(shown.map((e) => [e, getComputedStyle(e)]));
   const controls = shown.filter((e) => e.matches(CONTROL) && !e.matches(':disabled, [aria-disabled=true]'));
@@ -44,19 +58,26 @@
   }).filter((l) => l.colour[3] > 0);
 
   /* Movement, read from the computed styles */
-  const curve = (t) => {                                        // how fast it sets off: under 1 is a slow start
-    if (t === 'linear') return 'linear';
-    const m = t.match(/cubic-bezier\(([^)]*)\)/);
-    const [x1, y1, x2, y2] = m ? m[1].split(',').map(Number) : { ease: [.25, .1, .25, 1], 'ease-in': [.42, 0, 1, 1], 'ease-out': [0, 0, .58, 1], 'ease-in-out': [.42, 0, .58, 1] }[t] || [0, 1, 0, 1];
-    return (x1 ? y1 / x1 : y1 ? 9 : y2 / (x2 || 1)) < .95 ? 'slow' : 'good';
+  const bezier = (t) => { const m = t.match(/cubic-bezier\(([^)]*)\)/); return m ? m[1].split(',').map(Number) : { ease: [.25, .1, .25, 1], 'ease-in': [.42, 0, 1, 1], 'ease-out': [0, 0, .58, 1], 'ease-in-out': [.42, 0, .58, 1] }[t]; };
+  const points = (t) => {                                       // any curve as [time, progress] pairs, or null for steps()
+    if (t === 'linear') return [[0, 0], [1, 1]];
+    if (t.startsWith('linear(')) {
+      const p = t.slice(7, -1).split(',').flatMap((x) => { const w = x.trim().split(/\s+/), v = parseFloat(w.find((k) => !k.endsWith('%'))), at = w.filter((k) => k.endsWith('%')).map((k) => parseFloat(k) / 100); return at.length ? at.map((k) => [k, v]) : [[null, v]]; });
+      p[0][0] ??= 0; p[p.length - 1][0] ??= 1;
+      for (let i = 1; i < p.length; i++) if (p[i][0] === null) { const n = p.findIndex((q, k) => k > i && q[0] !== null); p[i][0] = p[i - 1][0] + (p[n][0] - p[i - 1][0]) / (n - i + 1); }
+      return p;
+    }
+    const b = bezier(t); if (!b) return null;
+    const at = (a, c, k) => 3 * a * k * (1 - k) ** 2 + 3 * c * k * k * (1 - k) + k ** 3;
+    return Array.from({ length: 201 }, (_, i) => [at(b[0], b[2], i / 200), at(b[1], b[3], i / 200)]);
   };
-  const arrives = (t) => {                                      // share of the time needed to get nine tenths of the way
-    if (t.startsWith('linear(')) { const v = t.slice(7, -1).split(',').map((x) => parseFloat(x)), i = v.findIndex((x) => x >= .9); return i < 1 ? .9 : (i - 1 + (.9 - v[i - 1]) / (v[i] - v[i - 1])) / (v.length - 1); }
-    const m = t.match(/cubic-bezier\(([^)]*)\)/), [x1, y1, x2, y2] = m ? m[1].split(',').map(Number) : t === 'ease' ? [.25, .1, .25, 1] : t === 'ease-out' ? [0, 0, .58, 1] : t === 'ease-in' ? [.42, 0, 1, 1] : t === 'ease-in-out' ? [.42, 0, .58, 1] : [0, 0, 1, 1];
-    const at = (a, b, k) => 3 * a * k * (1 - k) ** 2 + 3 * b * k * k * (1 - k) + k ** 3;
-    for (let k = 0; k <= 1; k += .005) if (at(y1, y2, k) >= .9) return at(x1, x2, k);
-    return 1;
+  const when = (p, v) => { const i = p.findIndex((q) => q[1] >= v); return i < 1 ? (i ? 1 : 0) : p[i - 1][0] + (p[i][0] - p[i - 1][0]) * (v - p[i - 1][1]) / (p[i][1] - p[i - 1][1]); };
+  const curve = (t) => {                                        // how fast it sets off: behind a constant speed is a slow start
+    const b = bezier(t), p = points(t); if (!p) return 'steps';
+    if (b) { const [x1, y1, x2, y2] = b; return (x1 ? y1 / x1 : y1 ? 9 : y2 / (x2 || 1)) < .95 ? 'slow' : 'good'; }
+    return p.every(([x, y]) => Math.abs(x - y) < .02) ? 'linear' : when(p, .1) > .1 ? 'slow' : 'good';
   };
+  const arrives = (t) => { const p = points(t); return p ? when(p, .9) : 0; };   // share of the time needed to get nine tenths of the way
   const COLOUR = /colou?r|opacity|shadow|fill|stroke|filter|visibility|background/;
   const everything = [], slow = [], flat = [], sluggish = [], long = [], layout = [];
   for (const e of shown) for (const part of ['', '::before', '::after']) {
@@ -85,18 +106,32 @@
 
   /* Hover and press, read from the stylesheets */
   const rules = []; let unread = 0;
-  const walk = (rs, media) => { for (const r of rs) { const m = r.media ? media + ' ' + r.conditionText : media; if (r.selectorText) rules.push({ sel: r.selectorText, style: r.style, media: m, text: r.cssText }); if (r.cssRules) walk(r.cssRules, m); if (r.media && /reduced-motion/.test(r.conditionText)) info.reducedMotion = true; } };
-  for (const s of document.styleSheets) { try { walk(s.cssRules, s.media.mediaText || ''); } catch { unread++; } }
-  if (unread) info.styleSheetsNotReadable = unread;
-  const parts = (r, state) => split(r.sel).filter((q) => q.replace(/:not\([^)]*\)/g, '').includes(state));
-  const base = (q, state) => q.split(state)[0].replace(/[\s>+~]+$/, '') || '*';
+  const nest = (sel, up) => !up ? sel : split(sel).flatMap((q) => up.map((u) => /(?<!\\)&/.test(q) ? q.replace(/(^|[\s>+~(,])&/g, (_, c) => c + u).replace(/(?<!\\)&/g, () => `:is(${u})`) : `${u} ${q}`)).join(', ');
+  const walk = (rs, media, up) => {                             // up: the selectors of the rule this one is nested in
+    for (const r of rs) {
+      const m = r.media ? `${media} ${r.media.mediaText}` : media, sel = r.selectorText ? nest(r.selectorText, up) : up?.join(', ');
+      if (/reduced-motion/.test(m)) info.reducedMotion = true;
+      if (sel && r.style?.length && !r.keyText) rules.push({ sel, style: r.style, media: m });
+      if (r.cssRules) walk(r.cssRules, m, r.selectorText ? split(sel) : up);
+      if ('styleSheet' in r && r.styleSheet) read(r.styleSheet, m);
+    }
+  };
+  const read = (s, media) => { try { walk(s.cssRules, media); } catch { if (!/^https?:\/\/(fonts\.(googleapis|bunny)|use\.typekit)\./.test(s.href)) unread++; } };
+  for (const s of [...document.styleSheets, ...(document.adoptedStyleSheets || [])]) if (!s.disabled) read(s, s.media.mediaText || '');
+  // What a sheet from another site says cannot be known, so nothing is called missing while there is one
+  if (unread) warn.push(`${unread} style sheet${unread > 1 ? 's' : ''} from another site could not be read, so missing hover, press, focus and reduced-motion styles are not reported. Run this on a copy that serves its own CSS`);
+  const STATE = /(?<!\\):(hover|active|focus-visible|focus-within|focus)(?![\w-])/g, NOT = /:not\((?:[^()]|\([^()]*\))*\)/g;
+  const find = (q, state) => q.search(new RegExp(`(?<!\\\\)${state}(?![\\w-])`));
+  const parts = (r, state) => split(r.sel).map((q) => q.replace(NOT, (n) => n.search(STATE) < 0 ? n : '')).filter((q) => find(q, state) >= 0);
+  const upto = (q, state) => { let deep = 0, i = 0; const from = find(q, state); for (; i < q.length; i++) { if (q[i] === '\\') { i++; continue; } if ('(['.includes(q[i])) deep++; else if (')]'.includes(q[i])) deep--; else if (i > from && !deep && /[\s>+~]/.test(q[i])) break; } return i; };
+  const base = (q, state) => q.slice(0, upto(q, state)).replace(/::[\w-]+(\([^)]*\))?$/, '').replace(STATE, ':not(._)');   // the control itself, whatever state it is in
   const hits = (e, q) => { try { return e.matches(q) || !!e.closest('label')?.matches(q); } catch { return false; } };
   const stuck = [], runaway = [], faded = [], presses = new Map(), styled = { ':hover': [], ':active': [] };
   for (const r of rules) {
     for (const q of parts(r, ':hover')) {
       styled[':hover'].push(base(q, ':hover'));
       if (!/hover\s*:\s*hover|\(hover\)/.test(r.media)) stuck.push(q);
-      const own = /:hover[^\s>+~]*$/.test(q.replace(/:(not|has)\((?:[^()]|\([^)]*\))*\)/g, '')), on = own && controls.find((e) => hits(e, base(q, ':hover')));
+      const own = upto(q, ':hover') === q.length && !q.includes('::'), on = own && controls.find((e) => hits(e, base(q, ':hover')));
       if (on) {
         const t = r.style.transform + ' ' + r.style.translate;
         if (/translate|px|%|em/.test(t) || r.style.top || r.style.margin || r.style.marginTop || r.style.fontWeight || r.style.borderWidth) runaway.push(q);
@@ -114,30 +149,48 @@
     say(fail, 'Hover outside @media (hover: hover), stays on after a tap', stuck);
     say(fail, 'Hover moves the control away from under the pointer', runaway);
     say(warn, 'Hover fades the control', faded);
-    say(warn, 'No hover style', controls.filter((e) => !e.matches('label, [aria-current=true], [aria-current=page], [aria-pressed=true], [aria-selected=true]') && !has(':hover')(e)).map(name));
-    say(warn, 'No pressed style', controls.filter((e) => e.matches('button, [role=button], [data-cta], summary') && !has(':active')(e)).map(name));
+    if (!unread) say(warn, 'No hover style', controls.filter((e) => !e.matches('label, [aria-current=true], [aria-current=page], [aria-pressed=true], [aria-selected=true]') && !has(':hover')(e)).map(name));
+    if (!unread) say(warn, 'No pressed style', controls.filter((e) => e.matches('button, [role=button], [data-cta], summary') && !e.matches('[aria-current=true], [aria-current=page], [aria-pressed=true], [aria-selected=true]') && !has(':active')(e)).map(name));
     if (presses.size > 1) warn.push(`Two kinds of press on one page. Sinks: ${list(presses.get('sinks'), 3)}. Shrinks: ${list(presses.get('shrinks'), 3)}`);
-    if (!info.reducedMotion) fail.push('No rule for prefers-reduced-motion');
+    if (!info.reducedMotion && !unread) fail.push('No rule for prefers-reduced-motion');
   }
   say(warn, 'No touch-action: manipulation, so a double tap may zoom', controls.filter((e) => e.matches('button, [role=button], [data-cta]') && css.get(e).touchAction === 'auto').map(name), 3);
 
-  // Focus: visible, and strong enough against the ground
+  // Focus: something has to change, on the control or on what is drawn around it, and stand out from what was there before.
+  // A ring is compared with what it is painted over. It may match the control itself, since the gap sets them apart
+  const around = (e) => {
+    const l = [e, e.closest('label'), e.nextElementSibling];
+    for (let p = e.parentElement, i = 0; p && p !== document.body && i < 3; p = p.parentElement, i++) { if ([...p.querySelectorAll('a[href], button, input, select, textarea')].filter(visible).length > 2) break; l.push(p); }
+    return [...new Set(l.filter(Boolean))].flatMap((n) => [[n], [n, '::before'], [n, '::after']]);
+  };
+  const look = ([n, part]) => {
+    const s = getComputedStyle(n, part); if (part && /^(none|normal)$/.test(s.content)) return { shadows: [] };
+    return { outline: s.outlineStyle !== 'none' && num(s.outlineWidth) >= 1.5 && rgba(s.outlineColor)[3] ? `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}` : '', auto: s.outlineStyle === 'auto', colour: rgba(s.outlineColor), inner: num(s.outlineOffset) <= -num(s.outlineWidth), shadows: shadows(s), fill: rgba(s.backgroundColor), border: ['Top', 'Right', 'Bottom', 'Left'].map((k) => num(s[`border${k}Width`]) ? rgba(s[`border${k}Color`]) : [0, 0, 0, 0]) };
+  };
+  const NONE = [0, 0, 0, 0], same4 = (a, b) => String(a) === String(b);
+  const change = (n, a, b) => {                                 // how far each change stands out, 21 where the ground is unknown
+    const out = [], g = n.parentElement && behind(n.parentElement), was = a.fill || NONE, now = b.fill || NONE, add = (c, under) => out.push(g ? ratio(over(c, under), under) : 21), on = g && over(was, g);
+    if (b.outline && b.outline !== a.outline) b.auto ? out.push(21) : add(b.colour, b.inner ? on : g);
+    for (const l of b.shadows) if ((l.spread || l.blur || l.x || l.y) && !a.shadows.some((k) => JSON.stringify(k) === JSON.stringify(l))) add(l.colour, l.inset ? on : g);
+    b.border?.forEach((c, i) => { const old = a.border?.[i] || NONE; if (!same4(c, old)) out.push(g ? ratio(over(c, on), over(old, on)) : 21); });
+    if (!same4(was, now)) out.push(g ? ratio(over(now, g), on) : 21);
+    return out;
+  };
   const before = document.activeElement, noRing = [], weakRing = []; let focusWorked = false;
   const still = Object.assign(document.createElement('style'), { textContent: '*, ::before, ::after { transition: none !important }' });
   document.head.append(still);
   for (const e of controls.filter((c) => c.matches('a, button, input, select, textarea, summary, [tabindex]')).slice(0, 80)) {
-    const near = [e, e.closest('label'), e.nextElementSibling].filter(Boolean), was = near.map((n) => getComputedStyle(n).boxShadow + getComputedStyle(n).borderColor);
+    const spots = around(e), was = spots.map(look);
     e.focus({ preventScroll: true, focusVisible: true });
     if (!e.matches(':focus-visible')) continue;
     focusWorked = true;
-    const ring = near.map((n) => getComputedStyle(n)).find((s) => s.outlineStyle !== 'none' && num(s.outlineWidth) >= 1.5 && s.outlineStyle !== 'auto');
-    if (ring) { const b = e.parentElement && behind(e.parentElement), c = rgba(ring.outlineColor); if (b && ratio(over(c, b), b) < 3) weakRing.push(`${name(e)} ${ratio(over(c, b), b).toFixed(1)}:1`); }
-    else if (near.every((n, i) => getComputedStyle(n).boxShadow + getComputedStyle(n).borderColor === was[i]) && getComputedStyle(e).outlineStyle !== 'auto') noRing.push(name(e));
+    const found = spots.flatMap((n, i) => change(n[0], was[i], look(n))), best = Math.max(0, ...found);
+    if (!found.length || best < 1.1) noRing.push(name(e)); else if (best < 3) weakRing.push(`${name(e)} ${best.toFixed(1)}:1`);
   }
   document.activeElement?.blur?.(); before?.focus?.({ preventScroll: true }); still.remove();
-  if (!focusWorked) { info.focus = 'could not be checked here, tab through by hand'; if (rules.length && !rules.some((r) => r.sel.includes(':focus'))) fail.push('No focus style anywhere in the stylesheets'); }
+  if (!focusWorked) { info.focus = 'could not be checked here, tab through by hand'; if (rules.length && !unread && !rules.some((r) => r.sel.includes(':focus'))) fail.push('No focus style anywhere in the stylesheets'); }
   say(fail, 'No visible focus', noRing);
-  say(warn, 'Focus ring under 3:1 against the ground', weakRing);
+  say(warn, 'Focus ring under 3:1 against what is behind it', weakRing);
 
   /* Links, icons and subtitles */
   const ARROW = /[\u2190-\u21ff\u27a1\u203a\u00bb\u2794\u279c]/;

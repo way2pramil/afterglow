@@ -25,9 +25,15 @@
     const cls = typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '';
     return `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : cls}${text ? ` "${text}"` : ''}`;
   };
+  const seen = (e) => {                                          // checkVisibility, and the same by hand in a browser without it
+    if (e.checkVisibility) return e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+    if (getComputedStyle(e).visibility !== 'visible') return false;
+    for (let n = e; n; n = n.parentElement) if (getComputedStyle(n).opacity === '0') return false;
+    return true;
+  };
   const visible = (el) => {
     const r = el.getBoundingClientRect();
-    return r.width > 1 && r.height > 1 && el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+    return r.width > 1 && r.height > 1 && seen(el);
   };
   const list = (items, n = 8) => items.slice(0, n).join('; ') + (items.length > n ? `; and ${items.length - n} more` : '');
 
@@ -88,7 +94,9 @@
   }
 
   // An app screen that fills the window and never scrolls is judged as a tool: a small title, and targets sized for a mouse
-  const app = [document.documentElement, document.body].some((e) => getComputedStyle(e).overflowY === 'hidden') && document.documentElement.scrollHeight <= vh + 1;
+  // A page that an open dialog or menu has stopped from scrolling still has its long content, clipped or held in place
+  const both = [document.documentElement, document.body];
+  const app = both.some((e) => getComputedStyle(e).overflowY === 'hidden') && both.every((e) => e.scrollHeight <= vh + 1 && e.getBoundingClientRect().height <= vh + 1);
   info.kind = app ? 'app screen' : 'page';
 
   // Headline
@@ -164,17 +172,20 @@
   }
 
   // Loading: picture sizes, what shifted and how long the main content took. One machine's figures, so a guide only
-  const dense = Math.min(window.devicePixelRatio || 1, 2);
-  const heavy = [...document.images].filter((i) => visible(i) && !/\.svg|^data:image\/svg/.test(i.currentSrc) && i.naturalWidth > 400 && i.naturalWidth > i.getBoundingClientRect().width * Math.max(dense, 2) * 1.15);
+  // Twice the shown width is right for a plain <img> on any screen, since one file serves them all. With srcset, naturalWidth is already corrected
+  const heavy = [...document.images].filter((i) => visible(i) && !/\.svg|^data:image\/svg/.test(i.currentSrc) && i.naturalWidth > 400 && i.naturalWidth > i.getBoundingClientRect().width * 2.3);
   if (heavy.length) warn.push(`Pictures much larger than shown: ${list(heavy.map((i) => `${i.currentSrc.slice(-40)} ${i.naturalWidth}px for ${Math.round(i.getBoundingClientRect().width)}px`), 4)}`);
   const late = [...document.images].filter((i) => i.loading === 'lazy' && visible(i) && i.getBoundingClientRect().top + scrollY < vh * .8 && i.getBoundingClientRect().width > vw * .4);
   if (late.length) warn.push(`First-screen picture is set to load late: ${list(late.map(name), 3)}`);
   const entries = (type) => { try { const o = new PerformanceObserver(() => {}); o.observe({ type, buffered: true }); const got = o.takeRecords(); o.disconnect(); return got; } catch { return []; } };
   const shift = entries('layout-shift').filter((e) => !e.hadRecentInput), lcp = entries('largest-contentful-paint').pop();
+  // Counted as browsers do: shifts less than a second apart form a group of five seconds at most, and the worst group is the score
+  let moved = 0, group = 0, first = 0, last = -Infinity;
+  for (const e of shift) { if (e.startTime - last < 1000 && e.startTime - first < 5000) group += e.value; else { group = e.value; first = e.startTime; } last = e.startTime; moved = Math.max(moved, group); }
   const files = performance.getEntriesByType('resource');
   info.loading = {
     mainContentMs: !timed ? 'not measurable here' : lcp ? Math.round(lcp.startTime) : 'not reported',
-    layoutShift: +shift.reduce((n, e) => n + e.value, 0).toFixed(3),
+    layoutShift: +moved.toFixed(3),
     requests: files.length,
     knownKB: Math.round(files.reduce((n, f) => n + (f.encodedBodySize || 0), 0) / 1024),
     sizeHidden: files.filter((f) => !f.encodedBodySize).length,

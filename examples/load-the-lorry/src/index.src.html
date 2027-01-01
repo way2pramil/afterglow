@@ -300,7 +300,7 @@ footer a { display: inline-flex; min-height: 44px; align-items: center; }
   .split, .sheet, .send, .held { grid-template-columns: minmax(0, 1fr); }
   .split { gap: 16px; } .head p { font-size: var(--t2); }
   .beat { padding-top: 78px; } .live .hero { padding-top: 76px; } .live .beat:not(.hero) { padding-top: 88px; }
-  .hero { gap: 10px; padding-bottom: 12px; } .hero h1 { margin-right: 0; } .hero .head { gap: 12px; } .go { margin-top: 14px; gap: 10px 16px; } .go .fig { font-size: 52px; }
+  .hero { gap: 10px; padding-bottom: 12px; } .hero h1 { margin-right: 0; } .hero .head { gap: 12px; } .go { margin-top: 14px; gap: 10px 16px; } .go .fig { font-size: 46px; }
   .sum { display: none; } .seg button { min-height: 44px; } .tray .seg button { white-space: normal; line-height: 1.15; } .bar .cta { --h: 44px; }
   .tray .top { padding: 0 0 6px; } .tray .seg { padding: 6px; border-radius: var(--r3); } .tray .seg button, .tray .thumb { border-radius: var(--r2); } .tray .thumb { inset: 6px auto 6px 6px; width: calc((100% - 12px) / var(--n)); } .top > b { display: none; } .tray .seg { flex: 1; } .tray .seg button { flex: 1; padding: 0 4px; }
   .look { border: 0; border-top: 1px solid var(--line); } .shots { min-height: 0; aspect-ratio: 1.25; margin-top: 62px; }
@@ -640,6 +640,8 @@ function tick(t) {
 }
 addEventListener('scroll', scroll, { passive: true });
 let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (root.clientWidth !== VW || Math.abs(innerHeight - VH) > 90) measure(); }, 80); }); still.addEventListener('change', measure);
+/* larger text or wider spacing can make the first screen taller than the window, and then it must not be pinned */
+let tallness = ''; new ResizeObserver(() => { const now = [$('.hero .head'), $('.hero .tray')].map((e) => Math.round(e.offsetHeight)).join(); if (tallness && now !== tallness) { clearTimeout(rs); rs = setTimeout(measure, 80); } tallness = now; }).observe($('.hero .head'));
 
 /* point at a piece in the lorry to name it, click to take it off */
 const tip = $('#tip'), fine = matchMedia('(hover: hover) and (pointer: fine)'); let over = null;

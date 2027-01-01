@@ -5,4 +5,5 @@
 
 
 - [ ] `python tests/check.py` passes
+- [ ] `node tests/browser.mjs` passes, if a script changed
 - [ ] A new rule is in the file that owns the question, and nothing contradicts it
