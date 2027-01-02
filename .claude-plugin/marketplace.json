@@ -6,7 +6,7 @@
     {
       "name": "afterglow",
       "description": "Designs, builds and audits landing pages and app screens that people remember after they close the tab.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "source": "./",
       "author": { "name": "way2pramil" }
     }

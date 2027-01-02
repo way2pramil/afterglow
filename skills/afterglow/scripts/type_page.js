@@ -7,7 +7,8 @@
  * `large` is measured with the root text size doubled, and then with the wider letter, word and
  * line spacing of WCAG 1.4.12. Everything is put back afterwards. It finds cut text and text that
  * did not grow. Doubling the root stands for the reader's own text size setting in the browser, which
- * sizes in px ignore. Browser zoom is another thing: it enlarges px too, and acts like a narrower
+ * sizes in px ignore. A headline in rem that is held back by the width of the screen may grow less, as
+ * long as it stays at least as large as doubled reading text (32px). Browser zoom is another thing: it enlarges px too, and acts like a narrower
  * window, so check it by running audit_page.js at half the width. It does not judge contrast (audit_page.js) or look at the page for you.
  */
 (async () => {
@@ -59,9 +60,11 @@
   for (const sheet of document.styleSheets) try { widen([{ media: sheet.media }, ...sheet.cssRules]); } catch {}   // a sheet from another site cannot be read
   const narrow = () => { for (const [m, t] of medias) m.mediaText = t; };
   try {
+    root.style.fontSize = base / 2 + 'px';                     // what shrinks with the root is in rem, even if a limit such as min(3rem, 16vw) stops it growing
+    const tied = new Set(els.filter((e) => px(e) < was.get(e) * .99));
     for (const [m, t] of medias) m.mediaText = t.replace(/([\d.]+)(?=r?em\b)/g, (n) => n * 2);
     root.style.fontSize = base * 2 + 'px'; await wait(500);
-    const stuck = els.filter((e) => e.isConnected && shown(e) && px(e) < was.get(e) * 1.2);
+    const stuck = els.filter((e) => e.isConnected && shown(e) && px(e) < was.get(e) * 1.2 && !(px(e) >= 32 && (tied.has(e) || px(e) > was.get(e) * 1.01)));
     if (stuck.length) large.push(`Ignores the reader's own text size setting, though browser zoom still works. Use rem (${stuck.length}): ${stuck.slice(0, 4).map(name).join('; ')}`);
     tell('Cut at 200% text');
     if (root.scrollWidth - root.clientWidth > Math.max(1, wide)) large.push(`Sideways scroll at 200% text: ${root.scrollWidth - root.clientWidth}px`);

@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.2
 
+- `type_page.js` no longer says a large headline in `rem` ignores the reader's text size when the width of the screen holds it back. Headlines in `px` or sized only by the screen are still named
 - Load the lorry: text and layout follow the reader's own text size setting, checked from 320 to 2560px wide at 100, 125, 150 and 200%
 - Load the lorry: the heading no longer runs through the logo as the scroll story ends
 
