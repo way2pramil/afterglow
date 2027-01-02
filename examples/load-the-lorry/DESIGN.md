@@ -31,6 +31,7 @@ Beats: load, side goes on, drive, wait for keys, everything lands in its room. T
 ## Tokens
 Plaster #EFB5A8 ground, pale #FCF4F2, bottle #17392D, ink #14261F, soft #55665D. Action #FFD21F with ink text, used on the main button only.
 Sofia Sans Extra Condensed 800 for display, Sofia Sans for text.
+Sizes are in rem and layouts switch in em, so a reader who sets larger text gets the narrower layout in a larger size. On a phone the two largest sizes stop growing before one word fills the line.
 Corners 6, 10, 16, 22. Voice: the foreman. Plain, says "load", "sheet", "flight". Never "stress-free", "hassle", "journey".
 
 ## Seams

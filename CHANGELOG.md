@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Load the lorry: text and layout follow the reader's own text size setting, checked from 320 to 2560px wide at 100, 125, 150 and 200%
+- Load the lorry: the heading no longer runs through the logo as the scroll story ends
+
 ## 1.0.1
 
 The page scripts were checked against 49 small pages with known faults, and the wrong answers fixed.
