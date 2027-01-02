@@ -20,6 +20,7 @@ Find the action people repeat most, or the moment they first get value, and make
 ## App screens
 
 - Decide the one question the screen answers and the one action it leads to. Give those the most space.
+- Show the usual way, already chosen, and put what few people change one named step deeper (`clarity.md`).
 - Match density to use. People who live in a tool all day want more on the screen, not more padding.
 - Keep navigation stable and plain: nouns people already use, the current place obvious, no more than about seven top-level items.
 - Text sizes, weights and spacing: the app screen part of `visual-direction.md`.

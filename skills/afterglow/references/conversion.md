@@ -10,7 +10,7 @@ A page is a conversation where the visitor speaks silently. They ask in roughly 
 
 It has about five seconds. In the first screen:
 
-- **Headline:** the outcome, made specific by a number, a time, a named situation or the mechanism. Test: could a competitor use the same sentence? Under about 12 words.
+- **Headline:** one promise, with the exceptions kept for later (`clarity.md`). It is the outcome, made specific by a number, a time, a named situation or the mechanism. Test: could a competitor use the same sentence? Under about 12 words.
 - **Subhead:** how it works and who it is for, in one plain sentence. Leave it out if the headline and the picture already say both.
 - **Primary button:** a verb and what they get. "Get my audit", "Start the 14-day trial", "See Tuesday's openings". Never "Submit" or "Learn more".
 - **Line under the button:** removes the fear this buyer has at that moment, such as the card, the time, the sales call or the commitment. Only if true.

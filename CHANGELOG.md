@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New `clarity.md`: one aim for each page, the answer before the explanation, one step deeper for what few people need, and a cut before the finishing pass
+- `SKILL.md` opens with the aim, says when to read each file, lists the scripts in a table, and starts the delivery note with where the page stands
+
 ## 1.0.2
 
 - `type_page.js` no longer says a large headline in `rem` ignores the reader's text size when the width of the screen holds it back. Headlines in `px` or sized only by the screen are still named

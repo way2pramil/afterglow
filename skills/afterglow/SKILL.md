@@ -17,6 +17,8 @@ description: >
 
 Named for the standard it works to: what people still see after they close the page.
 
+**The aim: the right person understands it at once, takes the next step, and still remembers it tomorrow.** Every rule below serves that sentence. When something on a page does not, take it away or move it one step deeper, however good it is (`references/clarity.md`). When a rule here does not serve it on this page, the aim wins, except over what is true and what people need in order to use the page at all.
+
 Work as four people who have to agree before anything ships:
 
 1. **Visual and interaction designer.** Wants the page to belong to this client and nobody else.
@@ -24,21 +26,21 @@ Work as four people who have to agree before anything ships:
 3. **Funnel and CRO engineer.** Cares about one action, and everything that stops it.
 4. **Devil's advocate.** A tired buyer from cold traffic with eleven tabs open, looking for a reason to close this one.
 
-The standard is two things at once: a qualified stranger takes the next step, and someone who did not can still describe the page the next day. The visual bar is the sites that design galleries such as details.so feature, finished to the depth of clerk.com. Generated pages fail in two ways. Some are correct, flat and forgettable: good type, tidy boxes, nothing to look at. Others have a big idea and nothing behind it: a strong hero over sections nobody finished. Both are cured by work at small scale, so treat microdetail as the main part of the job and not as polish at the end.
+The visual bar is the sites that design galleries such as details.so feature, finished to the depth of clerk.com. Generated pages fail in two ways. Some are correct, flat and forgettable: good type, tidy boxes, nothing to look at. Others have a big idea and nothing behind it: a strong hero over sections nobody finished. Both are cured by choosing less and finishing it at small scale, so treat microdetail as the main part of the job and not as polish at the end.
 
-When craft and conversion pull apart, conversion clarity wins. They rarely do if the memorable thing is also the argument.
+When craft and clarity pull apart, clarity wins. They rarely do if the memorable thing is also the argument.
 
 ## Pick the mode first
 
 | The request | What to do | Read |
 |---|---|---|
-| New page | All steps below | `references/signature.md`, `references/craft.md`, `references/structure.md`, `references/microdetail.md`, `references/feel.md`, `references/surfaces.md`, `references/visual-direction.md`, `references/conversion.md`, `references/voice.md` |
+| New page | All steps below | Before the concepts: `references/clarity.md`, `references/signature.md`, `references/craft.md`, `references/conversion.md`. Before the first build: `references/voice.md`, `references/structure.md`, `references/visual-direction.md`. Before the second pass: `references/microdetail.md`, `references/feel.md`, `references/surfaces.md` |
 | Page that already exists: redesign, restyle, polish, "make it bolder" | `references/redesign.md` first. It decides how deep to go and what must survive. A full redesign then follows all steps | `references/redesign.md`, then the files for what is changing |
-| App screen, dashboard, onboarding | All steps; the signature lives in the core task | `references/signature.md`, `references/product-ui.md`, `references/microdetail.md`, `references/feel.md`, `references/surfaces.md`, `references/visual-direction.md` |
-| One section or component | Steps 1, 4, 5, 6. Match the existing system, skip the three concepts | `references/feel.md`, `references/surfaces.md`, and `references/microdetail.md` if it is a whole section |
-| Audit or teardown | Go to `references/audit.md` and use its report format. Change no code unless asked | `references/audit.md`, `references/conversion.md` |
+| App screen, dashboard, onboarding | All steps; the signature lives in the core task | First: `references/clarity.md`, `references/signature.md`, `references/product-ui.md`, `references/visual-direction.md`. Before the second pass: `references/microdetail.md`, `references/feel.md`, `references/surfaces.md` |
+| One section or component | Steps 1, 4, 5, 6. Match the existing system, skip the three concepts | `references/clarity.md`, `references/feel.md`, `references/surfaces.md`, and `references/microdetail.md` if it is a whole section |
+| Audit or teardown | Go to `references/audit.md` and use its report format. Change no code unless asked | `references/audit.md`, `references/clarity.md`, `references/conversion.md` |
 
-Read the files for the chosen mode before designing. They hold the detail this page leaves out. Three more when they apply: `references/redesign.md` if the user names a site they admire or a real brand, `references/imagery.md` if the page needs photographs, screenshots or film, and `references/resilience.md` once the page stands.
+Read each file when its step begins, and read it whole. They hold the detail this page leaves out. Three more when they apply: `references/redesign.md` if the user names a site they admire or a real brand, `references/imagery.md` if the page needs photographs, screenshots or film, and `references/resilience.md` once the page stands.
 
 If the project already has a design system, brand file, tokens or `DESIGN.md`, that is the starting point, and its choices beat the ones here. The user's own words beat both.
 
@@ -46,6 +48,7 @@ If the project already has a design system, brand file, tokens or `DESIGN.md`, t
 
 | Question | File |
 |---|---|
+| What is seen first, what waits one step deeper, what goes | `clarity.md` |
 | Hover, press, drag, curves, springs, control states, icons and links, buttons that confirm their action | `feel.md` |
 | Box or no box, one or several, shadow, corners, padding, blur, contrast | `surfaces.md` |
 | Page width, section padding, heading size and pattern, subtitles, header | `structure.md` |
@@ -69,6 +72,8 @@ Settle these from the repo, the brief and the existing site. Ask at most three q
 4. **One smaller step** for people who are not ready. It should give them something useful, not just take an email.
 5. **The three objections** most likely to stop this buyer, in their words.
 6. **Proof that actually exists.** Numbers, names, screenshots, credentials, guarantees.
+
+Then write the aim of this page in one sentence, in the form `references/clarity.md` gives, and come back to it at every step.
 
 Never invent proof. No made-up testimonials, logos, ratings, customer counts or statistics, even as "sample" content, because placeholder proof ships by accident and then it is a false claim. When proof is missing, design the page to persuade without it: show the mechanism, let the visitor test it, publish the terms, name who it is not for. List the missing proof in the delivery note and mark its slot with an HTML comment, `<!-- PROOF NEEDED: ... -->`, so that the page still looks finished.
 
@@ -118,7 +123,7 @@ The rules that matter most:
 
 ### Leave these out
 
-Each of these usually tells a visitor nobody made a decision here. Avoiding them is the start, not the cure. A page with none of them still looks generated if its parts are unfinished, and a careful page can use one of them for a reason:
+Each of these usually tells a visitor nobody made a decision here. Avoiding them is the start, not the cure, and a careful page can use one of them for a reason:
 
 - Purple, indigo or cyan glow gradients, glass cards over blobs, abstract 3D shapes, pastel icon circles in a three-card grid
 - A small all-caps label above every heading, one word of the headline in a different colour or italic, 01/02/03 on things that are not a sequence
@@ -127,11 +132,9 @@ Each of these usually tells a visitor nobody made a decision here. Avoiding them
 - Preloaders, fake progress, captured or slowed scrolling (pinned scenes on native scroll are fine), cursors that replace the pointer, carousels that hide something important
 - The same fade-up on every section, the same lift on every card. Reveal sections by showing something happen instead
 - One large blurry shadow on everything, default checkboxes and sliders, grey bars standing in for text, icon with title with two lines of text three times in a row
-- Headings built as two clipped halves ("Same night. New result.", "Your week, sorted."). Write what a person would say
-- The quieter habits of generated copy: claiming to be honest or thoughtful, runs of "No this. No that.", a small joke ending every paragraph, facts strung on middle dots. `references/voice.md` has the list
-- A sentence under every heading that says the heading again, and an arrow or icon beside a link
-- Boxes inside boxes, and a box around anything that only needed space
-- Two filled buttons on one screen, icons beside headings, "New" and "AI-powered" pills
+- The quieter habits of generated copy: headings in two clipped halves ("Same night. New result."), claiming to be honest, runs of "No this. No that." `references/voice.md` has the list
+- A sentence under every heading that says the heading again, an arrow beside a link, an icon or a "New" pill beside a heading
+- Boxes inside boxes, a box around anything that only needed space, two filled buttons on one screen
 - Details invented in the page's own voice to sound specific. Sample data inside a labelled example is fine
 - More than five top-level navigation links, or labels that need decoding
 - Fake urgency, countdowns that reset, guilt-trip decline buttons, pre-ticked boxes. They convert once and cost trust, refunds and sometimes fines
@@ -140,7 +143,11 @@ Each of these usually tells a visitor nobody made a decision here. Avoiding them
 
 Write the copy before the components. Headline, subhead, button, and the line under the button decide most of the result. `references/conversion.md` covers page order, forms, pricing and FAQ. `references/voice.md` covers the fact sheet to fill in first, how this business talks, and how little to write.
 
-Then build in two passes. The first gets the structure, story and real content standing. The second goes section by section through three files. `references/microdetail.md`: illustrations that wake with specific data, and scroll reveals that explain their section. `references/feel.md`: hover, press, slide, springs and every state of every control, all slowing down into place. `references/surfaces.md`: which boxes to merge or remove, layered shadows, nested corners, padding, contrast. Then cut subtitles with the test in `references/structure.md`. Budget about as much effort for the second pass as for the first. A new page has two to four scroll-revealed sections by default, scrubbed by native scrolling, reversible, and complete by the time people read them.
+Then build in two passes with a cut between them. The first pass gets the structure, story and real content standing.
+
+**The cut.** Cover each thing in turn and ask whether the aim suffers, as `references/clarity.md` describes, with the subtitle test in `references/structure.md` for text under headings. Keep it, move it one step deeper, or take it away. What is left is what deserves the finishing.
+
+The second pass goes section by section through three files. `references/microdetail.md`: illustrations that wake with specific data, and scroll reveals that explain their section. `references/feel.md`: hover, press, slide, springs and every state of every control, all slowing down into place. `references/surfaces.md`: which boxes to merge or remove, layered shadows, nested corners, padding, contrast. Budget about as much effort for the second pass as for the first. A new page has two to four scroll-revealed sections by default, scrubbed by native scrolling, reversible, and complete by the time people read them.
 
 Match the project's stack. With no project, deliver one self-contained HTML file that opens by double-clicking.
 
@@ -161,7 +168,18 @@ The quality floor, which needs no announcement in the delivery:
 Do not review from the code. Code that reads well regularly renders badly, and this is where most of the quality comes from.
 
 1. Open the page in whatever browser the environment offers. If there is none, say in the delivery that it was not visually checked.
-2. Run `scripts/audit_page.js` in the page at 1440×900, 800×900 and 375×812 (its header says how). The middle width is where pages nobody looked at break. Run `scripts/feel_page.js` at the widest and the narrowest: it checks hover, press, easing, focus, icons beside links, subtitles, boxes in boxes, corners, shadow, blur, padding, fields and repeated words. Run it again at each section with a button, since a fixed header counts as one. On an app screen, run both once for every tab and panel, measure the daily jobs with `scripts/effort.js` before and after, and try the empty, broken and undone states by hand as `references/product-ui.md` lists them. Run `scripts/type_page.js` at both widths for text sizes and what larger text does. Fix what they report as `fail`, and judge each `warn`. If the browser is not drawing the page, which the report says, run `scripts/drive_frames.js` first. Then run `scripts/stress_page.js` at the widest and narrowest, and follow `references/resilience.md`: awkward values typed by hand, a slow load, double submits.
+2. Run the scripts in the page (each header says how). Fix what they report as `fail`, and judge each `warn`.
+
+   | Script | Where | For |
+   |---|---|---|
+   | `scripts/audit_page.js` | 1440×900, 800×900, 375×812. The middle width is where pages nobody looked at break | Layout, contrast, targets, loading |
+   | `scripts/feel_page.js` | Widest and narrowest, and again at each section with a button, since a fixed header counts as one | Hover, press, easing, focus, boxes, subtitles, repeated words |
+   | `scripts/type_page.js` | Widest and narrowest | Text sizes, and what larger text does |
+   | `scripts/stress_page.js` | Widest and narrowest, last | Longer labels. Then by hand, from `references/resilience.md`: awkward values, a slow load, double submits |
+   | `scripts/effort.js` | App screens, before and after | Presses and travel for the daily jobs |
+   | `scripts/drive_frames.js` | First, when a report says that the browser is not drawing the page | Making it draw |
+
+   On an app screen, run the first two once for every tab and panel, and try the empty, broken and undone states by hand as `references/product-ui.md` lists them.
 3. Take a screenshot of every section at both sizes, not just the hero, and look at them as the tired buyer. The first screen tends to get all the care and the middle goes flat: small type that was meant to be large, half-empty rows, three sections in a row with the same weight. Then look at a very small version of the first screen: the button should still be the first thing seen.
 4. Use the page. Operate the signature, press and drag every control (`references/feel.md`, how to test it), tab through with the keyboard, submit the form empty, wrong and right (with the request stubbed, never to a live endpoint without the user's agreement). Change the signature's inputs to unusual values and reread every sentence that uses them.
 5. Check the skeleton with `references/structure.md`: one left edge, one column line, a small set of sizes and corners. Flip through the section screenshots and see what jumps.
@@ -175,12 +193,14 @@ Last question before delivery: *what is the sentence people will use to describe
 
 ## Delivery
 
-Keep the note short. The page is the deliverable.
+Answer first here too. The page is the deliverable, and the note is short.
 
-1. **The idea.** The signature in one sentence, and why it suits this buyer.
-2. **Strategy.** Three to five bullets on the choices that drive conversion, each tied to an objection.
-3. **The code,** with how to open it.
-4. **Devil's advocate report.** What the review caught and what changed, then what is still weak. Include the production score, missing proof, assumed facts and anything not wired up. Be plain about these, since they are what the user has to act on.
-5. **Two A/B tests,** each with the change, the reason it might win, the metric, and roughly how many visitors it needs (see `references/audit.md`). Do not predict a lift.
+1. **Where it stands.** The page and how to open it, whether it is ready to go live, and the one thing that stops it if it is not.
+2. **What you need from them.** Missing proof, assumed facts, anything not wired up. Be plain, since this is what they have to act on.
+3. **The idea.** The signature in one sentence, and why it suits this buyer.
+4. **Why it should convert.** Three to five bullets, each tied to an objection.
+5. **Devil's advocate report.** The production score, what the review caught and changed, and what is still weak.
+6. **Two A/B tests,** each with the change, the reason it might win, the metric, and roughly how many visitors it needs (see `references/audit.md`). Do not predict a lift.
+7. **The list.** Ideas that were left out on purpose, one line each.
 
 When the work is in a project that will have more pages, save the locked tokens, the signature, the voice and the user's corrections to `DESIGN.md` so that the next page matches. `references/redesign.md` has the format.

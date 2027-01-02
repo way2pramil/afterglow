@@ -12,7 +12,7 @@ Each verdict is pass or fail, with evidence from the rendered page: a quote, a m
 
 1. **Three-second stranger.** From the first screen alone, write down what it is, who it is for and why it matters, using only words that are visible. Any blank is a fail.
 2. **Slop.** Point to anything that would sit unchanged on another company's page: headline, card grid, icon, gradient, section order. Also fails if the page has no answer to "it's the site where you…", or if the copy runs on the habits listed in `voice.md`, or if a close crop of any section shows default work: one blurry shadow, a browser checkbox, a button with no pressed state, filler text, an arrow beside a link, a sentence that repeats its heading, a box in a box, corners that do not nest.
-3. **Friction.** Count fields, clicks and decisions between wanting it and having it. Each one needs a reason the visitor would accept.
+3. **Friction.** Count fields, clicks and decisions between wanting it and having it. Each one needs a reason the visitor would accept. Then list what is on the surface for a few people only, and every place where the answer comes after its explanation (`clarity.md`).
 4. **Isolation.** Shrink the first screen to about 200px wide. What is seen first? If it is not the primary button or the signature that leads to it, fail. List every other use of the action colour.
 5. **Proof.** List every claim on the page. Beside each, write what supports it and where. Unsupported claims are cut, softened or backed. Invented proof is an automatic fail.
 6. **Thumb.** At 375×812: headline and button on the first screen, targets at least 44px, no sideways scroll, signature usable with one thumb, keyboard not covering the field in use.

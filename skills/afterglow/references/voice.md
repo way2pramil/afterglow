@@ -69,7 +69,7 @@ Stock names repeat across unrelated pages: Jane Doe, Sarah J., Acme, Northwind, 
 
 ## How much to write
 
-Cut until it hurts, then check that the argument still stands.
+What to cut is decided in `clarity.md`. For the words that stay:
 
 - Most headings stand alone (`structure.md`, the subtitle test). Where one keeps its text, that is two lines at most, and there are around 80 words of running text on any one screen. Artifacts, tables, forms, prices and answers to questions do not count.
 - The hero is a headline, at most one sentence, the action and its line.

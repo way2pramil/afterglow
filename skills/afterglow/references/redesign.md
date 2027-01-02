@@ -65,7 +65,7 @@ Second-round feedback is usually one word. Translate it before touching CSS.
 | They say | It usually means | Try first | Not |
 |---|---|---|---|
 | "Boring", "make it pop" | Everything has the same weight | Make one thing far larger and everything near it smaller. Give the signature more of the screen | More colours, more effects |
-| "Too much", "busy" | Several things compete | Remove one whole element per section, then finish the rest | Shrinking everything evenly |
+| "Too much", "busy", "confusing" | Several things compete, or nobody chose | The cut in `clarity.md`, then finish the rest | Shrinking everything evenly |
 | "Looks AI" | Parts are unfinished or interchangeable | Crop pass from `microdetail.md`, then replace anything a competitor could use unchanged | Swapping the accent colour |
 | "Not premium" | Loose edges, weak pictures, hasty type | Alignment, one light direction, better imagery, fewer sizes | Black, gold and a serif |
 | "Something is off" | Alignment, or uneven space above and below | Overlay the column line, measure the gaps | Guessing |

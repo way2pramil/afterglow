@@ -67,6 +67,7 @@ It works best when you bring real material: photos, prices, numbers, and one or 
 | File | What it decides |
 |---|---|
 | [`SKILL.md`](skills/afterglow/SKILL.md) | The steps, and which file answers which question |
+| [`clarity.md`](skills/afterglow/references/clarity.md) | What comes first, what waits one step deeper, what goes |
 | [`signature.md`](skills/afterglow/references/signature.md) | Finding the one thing people remember |
 | [`craft.md`](skills/afterglow/references/craft.md) | The world it lives in, the scroll story, 3D without photos |
 | [`microdetail.md`](skills/afterglow/references/microdetail.md) | Finishing a section up close |

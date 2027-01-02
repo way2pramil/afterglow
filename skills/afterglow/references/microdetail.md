@@ -2,7 +2,7 @@
 
 Contents: why this removes the AI look · type · materials · rest and awake · specific content · scroll reveals · the zoom pass · the detail inventory
 
-Read this for every build, and again after the first render. It is the longest part of the work and the part that is usually skipped. Its two companions hold the exact values: `feel.md` for everything that moves or answers, `surfaces.md` for shadow, corners, padding, blur, contrast and when to use a box.
+Read this for every build, after the cut in `clarity.md`, and again after the first render. It finishes what is left. It is not a reason to add. It is the longest part of the work and the part that is usually skipped. Its two companions hold the exact values: `feel.md` for everything that moves or answers, `surfaces.md` for shadow, corners, padding, blur, contrast and when to use a box.
 
 ## Why this removes the AI look
 
@@ -112,4 +112,4 @@ Before delivery, count for each section. Under the minimum means the section is 
 | A detail only a careful person would notice | 1 |
 | Something that agrees with another section | 1 |
 
-Text-only sections such as questions are exempt from the first three. Detail does not mean more: fill the parts you have before adding any. If a section gets busy, remove an element and finish the rest.
+Text-only sections such as questions are exempt from the first three. Detail does not mean more: fill the parts you have before adding any. The information belongs inside the artifact, where it is looked at, and not on the surface, where it has to be read. If a section gets busy, remove an element and finish the rest.
